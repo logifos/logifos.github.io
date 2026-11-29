@@ -142,8 +142,8 @@
     },
     {
       "categories": {
-        "pass:emit:complete": 147,
-        "refusal:layout:MISSING_GLYPH": 23,
+        "pass:emit:complete": 152,
+        "refusal:layout:MISSING_GLYPH": 18,
         "refusal:layout:NOT_IMPLEMENTED": 14,
         "refusal:parse:malformed_xml": 1,
         "refusal:parse:unsafe_xml": 22,
@@ -156,8 +156,8 @@
       },
       "counts": {
         "failure": 0,
-        "pass": 147,
-        "refusal": 275
+        "pass": 152,
+        "refusal": 270
       },
       "font": {
         "id": "stix-two-math",
@@ -166,9 +166,9 @@
       "id": "lasem",
       "revision": "e657038b7f348a91fabd06da192aedef137bd2f2",
       "stage_counts": {
-        "emit:pass:complete": 147,
-        "layout:pass:complete": 147,
-        "layout:refusal:MISSING_GLYPH": 23,
+        "emit:pass:complete": 152,
+        "layout:pass:complete": 152,
+        "layout:refusal:MISSING_GLYPH": 18,
         "layout:refusal:NOT_IMPLEMENTED": 14,
         "parse:pass:complete": 393,
         "parse:refusal:malformed_xml": 1,
@@ -358,7 +358,7 @@
   ],
   "totals": {
     "failure": 0,
-    "pass": 3902,
-    "refusal": 13996
+    "pass": 3907,
+    "refusal": 13991
   }
 }
