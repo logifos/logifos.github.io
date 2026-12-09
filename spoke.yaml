@@ -1,0 +1,5 @@
+id: logifos
+name: Logifos
+base: https://logifos.github.io
+contentDir: src/pages/blog
+outDir: dist/news-data

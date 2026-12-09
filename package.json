@@ -4,14 +4,24 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22.23.4", "npm": ">=9.6.5" },
+  "engines": {
+    "node": ">=22.23.4",
+    "npm": ">=9.6.5"
+  },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/emit-newsml.mjs",
     "preview": "astro preview",
+    "test": "node --test tests/*.test.mjs",
     "check:site": "node tools/check-built-site.mjs",
     "check:contracts": "python3 tools/check-contract-links.py",
     "test:contracts": "python3 tools/test-contract-links.py"
   },
-  "devDependencies": { "astro": "7.4.13", "parse5": "8.1.1" }
+  "devDependencies": {
+    "astro": "7.4.13",
+    "js-yaml": "^5.5.1",
+    "marked": "^18.4.1",
+    "newsmlg2": "^0.2.1",
+    "parse5": "8.1.1"
+  }
 }

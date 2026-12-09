@@ -1,0 +1,31 @@
+---
+import Site from './Site.astro';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    date: string;
+    description: string;
+    authors?: string[];
+  };
+}
+
+const { frontmatter } = Astro.props;
+const authors = frontmatter.authors ?? [];
+---
+<Site title={frontmatter.title} description={frontmatter.description} page="blog">
+  <article>
+    <section class="opening" aria-labelledby="title">
+      <p class="kicker">Blog / <time datetime={frontmatter.date}>{frontmatter.date}</time></p>
+      <h1 id="title">{frontmatter.title}</h1>
+      <p class="introduction">{frontmatter.description}</p>
+      {authors.length > 0 && (
+        <p class="kicker">By {authors.join(', ')}</p>
+      )}
+    </section>
+    <section class="next-steps">
+      <slot />
+      <p><a href="/blog">← All posts</a></p>
+    </section>
+  </article>
+</Site>
