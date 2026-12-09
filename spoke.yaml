@@ -1,5 +1,5 @@
 id: logifos
 name: Logifos
-base: https://logifos.github.io
+base: https://www.logifos.org
 contentDir: src/pages/blog
 outDir: dist/news-data

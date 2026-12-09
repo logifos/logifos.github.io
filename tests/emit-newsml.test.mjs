@@ -7,7 +7,7 @@ import { validateOutput } from "newsmlg2";
 
 const POSTS_DIR = "src/pages/blog";
 const OUT_DIR = "dist/news-data";
-const BASE_URL = "https://logifos.github.io";
+const BASE_URL = "https://www.logifos.org";
 const DATED_POST_RE = /^(\d{4}-\d{2}-\d{2})-(.+)\.(md|adoc)$/;
 
 function walkFiles(dir) {
@@ -60,7 +60,7 @@ describe("NewsML-G2 spoke emission", () => {
     const newsItems = feedXml.match(/<newsItem\b/g) ?? [];
     assert.strictEqual(newsItems.length, posts.length);
 
-    // 3. Every canonical equals https://logifos.github.io/blog/<date>-<slug>
+    // 3. Every canonical equals https://www.logifos.org/blog/<date>-<slug>
     //    and matching page dist/blog/<date>-<slug>.html exists
     const canonicals = [...feedXml.matchAll(/<link\s+rel="irel:canonical"\s+href="([^"]+)"/g)].map(
       (m) => m[1],
