@@ -1,0 +1,53 @@
+---
+import Site from '../../layouts/Site.astro';
+
+interface PostModule {
+  frontmatter: {
+    title: string;
+    date: string;
+    description: string;
+    draft?: boolean;
+  };
+  url?: string;
+}
+
+const modules = import.meta.glob<PostModule>(
+  './[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.md',
+  { eager: true },
+);
+
+const posts = Object.entries(modules)
+  .map(([file, mod]) => {
+    const slug = file.replace(/^\.\//, '').replace(/\.md$/, '');
+    return {
+      slug,
+      href: `/blog/${slug}`,
+      ...mod.frontmatter,
+    };
+  })
+  .filter((post) => !post.draft)
+  .sort((a, b) => b.date.localeCompare(a.date) || b.slug.localeCompare(a.slug));
+---
+<Site title="Blog" description="Dated project updates and announcements from Logifos." page="blog">
+  <section class="opening" aria-labelledby="title">
+    <p class="kicker">Logifos / Blog</p>
+    <h1 id="title">Project updates</h1>
+    <p class="introduction">Dated notes on Logifos site and repository updates. Also published as a <a href="/news-data/newsml.xml">NewsML-G2 feed</a>.</p>
+  </section>
+  <section aria-labelledby="posts-title">
+    <h2 id="posts-title">Posts</h2>
+    <dl class="runtime-list">
+      {posts.map((post) => (
+        <div>
+          <dt>
+            <time datetime={post.date}>{post.date}</time>
+          </dt>
+          <dd>
+            <h3><a href={post.href}>{post.title}</a></h3>
+            <p>{post.description}</p>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</Site>
