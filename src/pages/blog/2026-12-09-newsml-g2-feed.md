@@ -9,6 +9,6 @@ authors:
 
 Logifos now includes a dated blog section at `/blog` and emits a machine-readable NewsML-G2 feed at `/news-data/newsml.xml`.
 
-Each site build generates the top-level feed alongside per-article packages under `/news-data/articles/`. The Ribose network hub ingests this feed at build time and links canonical references back to the corresponding pages on `https://logifos.github.io`.
+Each site build generates the top-level feed alongside per-article packages under `/news-data/articles/`. The Ribose network hub ingests this feed at build time and links canonical references back to the corresponding pages on `https://www.logifos.org`.
 
 This post establishes the initial dated entry for the site's news section.
