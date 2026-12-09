@@ -1,14 +1,15 @@
 ---
 layout: ../../layouts/BlogPost.astro
-title: "Logifos adds a NewsML-G2 spoke feed"
 date: "2026-12-09"
-description: "Logifos now publishes dated news posts and emits a static NewsML-G2 feed at /news-data/newsml.xml for the Ribose network hub."
 authors:
   - Logifos Team
+
+title: "Logifos: a math formula engine, four runtimes, one testsuite"
+description: "Rust at the core, with Ruby, TypeScript, and Python runtimes — built on a shared conformance testsuite."
 ---
 
-Logifos now includes a dated blog section at `/blog` and emits a machine-readable NewsML-G2 feed at `/news-data/newsml.xml`.
+Logifos is a math formula engine built the way we build everything else: a Rust core with Ruby, TypeScript, and Python runtimes, all validated against one shared conformance testsuite.
 
-Each site build generates the top-level feed alongside per-article packages under `/news-data/articles/`. The Ribose network hub ingests this feed at build time and links canonical references back to the corresponding pages on `https://www.logifos.org`.
+The project is in scaffold stage and we say so on the box: the architecture, the runtimes, and the testsuite exist; the first rendering release does not. This site is where that changes, in the open — the scoreboard tracks each runtime as it reaches conformance.
 
-This post establishes the initial dated entry for the site's news section.
+Follow the [logifos organization](https://github.com/logifos) for releases, and the status page for what currently passes.
