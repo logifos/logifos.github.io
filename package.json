@@ -18,7 +18,7 @@
     "test:contracts": "python3 tools/test-contract-links.py"
   },
   "devDependencies": {
-    "astro": "7.4.13",
+    "astro": "^7.4.14",
     "js-yaml": "^5.5.1",
     "marked": "^18.4.1",
     "newsmlg2": "^0.2.1",
