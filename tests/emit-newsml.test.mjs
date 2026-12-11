@@ -101,4 +101,37 @@ describe("NewsML-G2 spoke emission", () => {
       );
     }
   });
+
+  it("excludes internal network-membership posts and serves the product launch post", () => {
+    const internalPostRe = /newsml-g2-feed|(?:joins|publishes|launches)\s+the\s+NewsML-G2\s+feed/i;
+
+    const posts = getDatedPosts();
+    for (const post of posts) {
+      assert.doesNotMatch(post.id, /newsml-g2-feed/i);
+      const raw = readFileSync(join(POSTS_DIR, post.name), "utf8");
+      assert.doesNotMatch(raw, internalPostRe);
+    }
+
+    assert.ok(!existsSync(join("dist", "blog", "2026-12-09-newsml-g2-feed.html")));
+    assert.ok(!existsSync(join(OUT_DIR, "articles", "2026-12-09-newsml-g2-feed")));
+
+    const feedXml = readFileSync(join(OUT_DIR, "newsml.xml"), "utf8");
+    assert.doesNotMatch(feedXml, internalPostRe);
+
+    const headlineMatch = feedXml.match(/<headline>([^<]+)<\/headline>/);
+    const descriptionMatch = feedXml.match(/<description>([^<]+)<\/description>/);
+    assert.ok(headlineMatch && headlineMatch[1].includes("Logifos"), "feed headline should introduce Logifos");
+    assert.ok(
+      descriptionMatch && /math formula engine/i.test(descriptionMatch[1]),
+      "feed description should describe the product",
+    );
+
+    const blogHtml = readFileSync(join("dist", "blog.html"), "utf8");
+    assert.doesNotMatch(blogHtml, internalPostRe);
+    assert.ok(blogHtml.includes(headlineMatch[1]), "blog listing should show the launch post title");
+    assert.ok(blogHtml.includes(descriptionMatch[1]), "blog listing should show the launch post description");
+
+    const postHtml = readFileSync(join("dist", "blog", "2026-12-09-introducing-logifos.html"), "utf8");
+    assert.match(postHtml, /math formula engine/i);
+  });
 });
