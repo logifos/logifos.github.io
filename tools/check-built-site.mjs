@@ -16,7 +16,9 @@ function descendants(node) {
 }
 
 const pages = new Map();
-const expectedPages = ['api.html', 'architecture.html', 'configuration.html', 'index.html', 'install.html', 'migration.html', 'scoreboard.html', 'status.html'];
+const legalPages = ['privacy.html', 'terms.html'];
+const expectedPages = ['api.html', 'architecture.html', 'configuration.html', 'index.html', 'install.html', 'migration.html', 'privacy.html', 'scoreboard.html', 'status.html', 'terms.html'];
+const navPages = expectedPages.filter((name) => name !== 'index.html' && !legalPages.includes(name));
 const filenames = (await readdir(root)).filter((name) => name.endsWith('.html') && name !== 'blog.html').sort();
 assert.deepEqual(filenames, expectedPages, 'expected documentation pages');
 for (const filename of filenames) {
@@ -37,7 +39,7 @@ for (const filename of filenames) {
   assert.match(visible(notice), /Rendering is unavailable/, `${filename}: missing rendering limitation`);
   assert.match(visible(notice), /Nothing is released/, `${filename}: missing release limitation`);
   const nav = nodes.find((node) => node.tagName === 'nav');
-  for (const target of expectedPages.filter((name) => name !== 'index.html')) {
+  for (const target of navPages) {
     assert.ok(descendants(nav).some((node) => attributes(node).href === `/${target}`), `${filename}: missing navigation to ${target}`);
   }
   const footer = nodes.find((node) => node.tagName === 'footer');
@@ -45,6 +47,10 @@ for (const filename of filenames) {
   assert.match(visible(footer), /© 2026 Ribose Inc\./);
   assert.ok(descendants(footer).some((node) => node.tagName === 'a'
     && attributes(node).href === '/LICENSE.txt' && visible(node) === 'MIT license'), `${filename}: MIT link`);
+  for (const target of legalPages) {
+    assert.ok(descendants(footer).some((node) => node.tagName === 'a'
+      && attributes(node).href === `/${target}`), `${filename}: missing footer link to ${target}`);
+  }
   pages.set(filename, { nodes, ids });
 }
 

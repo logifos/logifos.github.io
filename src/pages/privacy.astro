@@ -1,0 +1,16 @@
+---
+import Site from '../layouts/Site.astro';
+import StatusNotice from '../components/StatusNotice.astro';
+---
+<Site title="Privacy Policy" description="Privacy policy for the Logifos site. This site does not use tracking or advertising cookies and does not sell personal data." page="privacy">
+  <section class="opening" aria-labelledby="title">
+    <p class="kicker">Legal / privacy policy</p>
+    <h1 id="title">Privacy Policy</h1>
+    <p class="introduction">This website is operated by Ribose. This site does not use tracking or advertising cookies and does not sell personal data.</p>
+    <StatusNotice />
+  </section>
+  <section id="policy" aria-labelledby="policy-title">
+    <h2 id="policy-title">The Ribose privacy policy</h2>
+    <p>Ribose's privacy policy, which applies to this website, is available at <a href="https://www.ribose.com/privacy">https://www.ribose.com/privacy</a>.</p>
+  </section>
+</Site>
