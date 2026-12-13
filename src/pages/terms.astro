@@ -1,0 +1,16 @@
+---
+import Site from '../layouts/Site.astro';
+import StatusNotice from '../components/StatusNotice.astro';
+---
+<Site title="Terms of Service" description="Terms of service for the Logifos site. Use of this website is governed by the Ribose Terms of Service." page="terms">
+  <section class="opening" aria-labelledby="title">
+    <p class="kicker">Legal / terms of service</p>
+    <h1 id="title">Terms of Service</h1>
+    <p class="introduction">Your use of this website is governed by the Ribose Terms of Service, available at <a href="https://www.ribose.com/tos">https://www.ribose.com/tos</a>.</p>
+    <StatusNotice />
+  </section>
+  <section id="license" aria-labelledby="license-title">
+    <h2 id="license-title">Site content</h2>
+    <p>Site content is made available under the license stated in this site's footer and in the project repository.</p>
+  </section>
+</Site>

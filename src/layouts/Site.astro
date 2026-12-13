@@ -4,7 +4,7 @@ import '../styles/site.css';
 interface Props {
   title: string;
   description: string;
-  page: 'home' | 'status' | 'scoreboard' | 'architecture' | 'api' | 'install' | 'migration' | 'blog';
+  page: 'home' | 'status' | 'scoreboard' | 'architecture' | 'api' | 'install' | 'migration' | 'blog' | 'privacy' | 'terms';
 }
 
 const { title, description, page } = Astro.props;
@@ -35,6 +35,7 @@ const { title, description, page } = Astro.props;
     <main id="main" class="frame"><slot /></main>
     <footer class="site-footer frame">
       <p>© 2026 Ribose Inc. · <a href="/LICENSE.txt">MIT license</a></p>
+      <p><a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a></p>
       <p>Unreleased software and planned interfaces. Rendering is unavailable.</p>
     </footer>
   </body>
