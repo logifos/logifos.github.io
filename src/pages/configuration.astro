@@ -34,11 +34,50 @@ spacing:
 structures:
   big_operator:
     inline_limits: true            # limits beside a sum even in display style
+    grow: false                    # keep a display sum at its natural size
+  fraction:
+    bar: false                     # the binomial (barless) default
+  scripts:
+    italic_kerning: false          # stop the superscript tucking in
+    align_outward: true            # match the pair's outer edges
+  bracket:
+    extent: symmetric              # stretch equally around the baseline
+  matrix:
+    equal_row_heights: true        # every row the tallest
+    gap_outside_rows: true         # half a gap around the table
+    cell_alignment: left
+  stack:
+    tight_layout: true             # labels hug the base's ink
+  group:
+    nudge_x_em: 0.1                # offset the whole render
 canvas:
   padding_px: 4                    # an empty margin on every side
   background: "#ffffff"            # painted behind the whole viewport
-alt_text: mathml                   # the SVG <desc> carries the MathML spelling`}</code></pre>
+alt_text: latex                    # the SVG <desc> carries TeX or MathML`}</code></pre>
     <p>Units follow the typesetting conventions: one <strong>em</strong> is the call's font size; one <strong>mu</strong> is 1/18 em.</p>
+  </section>
+
+  <section id="structure-behavior" aria-labelledby="structure-behavior-title">
+    <h2 id="structure-behavior-title">Structure behavior</h2>
+    <p>Every structure family carries behavior defaults — the toggle set the
+    reference editor exposes per structure, made declarative:</p>
+    <div class="table-scroll" role="region" aria-label="Structure families" tabindex="0">
+      <table>
+        <caption>The structure families and their defaults</caption>
+        <thead><tr><th scope="col">Family</th><th scope="col">Defaults</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">big_operator</th><td><code>inline_limits</code> (beside or under), <code>grow</code> (vertical stretch)</td></tr>
+          <tr><th scope="row">fraction</th><td><code>bar</code>, <code>numerator_alignment</code>, <code>denominator_alignment</code></td></tr>
+          <tr><th scope="row">scripts</th><td><code>italic_kerning</code>, <code>align_outward</code></td></tr>
+          <tr><th scope="row">bracket</th><td><code>extent</code> (symmetric), <code>center_on_axis</code></td></tr>
+          <tr><th scope="row">matrix</th><td><code>equal_row_heights</code>, <code>equal_column_widths</code>, <code>gap_outside_rows</code>/<code>columns</code>, <code>cell_alignment</code>, <code>row_gap_em</code>/<code>column_gap_em</code></td></tr>
+          <tr><th scope="row">stack</th><td><code>tight_layout</code></td></tr>
+          <tr><th scope="row">group</th><td><code>nudge_x_em</code>/<code>nudge_y_em</code> (<code>adjustment_scale</code> reserved)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Precedence is uniform: an authored statement on the formula wins; the
+    design replaces only implicit defaults.</p>
   </section>
 
   <section id="constants" aria-labelledby="constants-title">
