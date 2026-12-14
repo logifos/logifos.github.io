@@ -19,7 +19,7 @@ const pages = new Map();
 const legalPages = ['privacy.html', 'terms.html'];
 const expectedPages = ['api.html', 'architecture.html', 'configuration.html', 'index.html', 'install.html', 'migration.html', 'privacy.html', 'scoreboard.html', 'status.html', 'terms.html'];
 const navPages = expectedPages.filter((name) => name !== 'index.html' && !legalPages.includes(name));
-const filenames = (await readdir(root)).filter((name) => name.endsWith('.html') && name !== 'blog.html').sort();
+const filenames = (await readdir(root)).filter((name) => name.endsWith('.html') && name !== 'blog.html' && name !== '404.html').sort();
 assert.deepEqual(filenames, expectedPages, 'expected documentation pages');
 for (const filename of filenames) {
   const errors = [];

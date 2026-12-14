@@ -22,6 +22,7 @@ jobs:
       - run: npm run build
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
+      - run: npm run check:conformance
       - run: test -f dist/news-data/newsml.xml
       - run: npm test
       - run: npm run check:site

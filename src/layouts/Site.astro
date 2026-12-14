@@ -4,7 +4,7 @@ import '../styles/site.css';
 interface Props {
   title: string;
   description: string;
-  page: 'home' | 'status' | 'scoreboard' | 'architecture' | 'api' | 'install' | 'migration' | 'blog' | 'privacy' | 'terms';
+  page: 'home' | 'status' | 'scoreboard' | 'architecture' | 'api' | 'configuration' | 'install' | 'migration' | 'blog' | 'privacy' | 'terms' | '404';
 }
 
 const { title, description, page } = Astro.props;
@@ -16,12 +16,40 @@ const { title, description, page } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title} — Logifos</title>
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('logifos-theme');
+          var theme = stored === 'light' || stored === 'dark'
+            ? stored
+            : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header frame">
       <a class="brand" href="/">Logifos</a>
-      <nav aria-label="Main navigation">
+      <div class="header-controls">
+        <button
+          type="button"
+          id="theme-toggle"
+          class="header-btn"
+          aria-label="Toggle color theme"
+          aria-pressed="false"
+        >Theme</button>
+        <button
+          type="button"
+          id="nav-toggle"
+          class="header-btn nav-toggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="site-nav"
+        >Menu</button>
+      </div>
+      <nav id="site-nav" aria-label="Main navigation">
         <a href="/status.html" aria-current={page === 'status' ? 'page' : undefined}>Status</a>
         <a href="/scoreboard.html" aria-current={page === 'scoreboard' ? 'page' : undefined}>Scoreboard</a>
         <a href="/architecture.html" aria-current={page === 'architecture' ? 'page' : undefined}>Architecture</a>
@@ -34,9 +62,56 @@ const { title, description, page } = Astro.props;
     </header>
     <main id="main" class="frame"><slot /></main>
     <footer class="site-footer frame">
-      <p>© 2026 Ribose Inc. · <a href="/LICENSE.txt">MIT license</a></p>
-      <p><a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a></p>
+      <p>An open source project of <a href="https://www.ribose.com">Ribose</a> · © 2026 Ribose Inc. · <a href="/LICENSE.txt">MIT license</a></p>
+      <p><a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="https://github.com/logifos">GitHub</a></p>
       <p>Unreleased software and planned interfaces. Rendering is unavailable.</p>
     </footer>
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var themeBtn = document.getElementById('theme-toggle');
+        var navBtn = document.getElementById('nav-toggle');
+        var nav = document.getElementById('site-nav');
+
+        function syncThemeButton() {
+          if (!themeBtn) return;
+          var isDark = root.dataset.theme === 'dark';
+          themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+          themeBtn.textContent = isDark ? 'Light' : 'Dark';
+        }
+
+        syncThemeButton();
+
+        if (themeBtn) {
+          themeBtn.addEventListener('click', function () {
+            var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            root.dataset.theme = next;
+            try { localStorage.setItem('logifos-theme', next); } catch (e) {}
+            syncThemeButton();
+          });
+        }
+
+        if (window.matchMedia) {
+          var mq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSystemChange = function (ev) {
+            try {
+              var stored = localStorage.getItem('logifos-theme');
+              if (stored === 'light' || stored === 'dark') return;
+            } catch (e) {}
+            root.dataset.theme = ev.matches ? 'dark' : 'light';
+            syncThemeButton();
+          };
+          if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+        }
+
+        if (navBtn && nav) {
+          navBtn.addEventListener('click', function () {
+            var expanded = navBtn.getAttribute('aria-expanded') === 'true';
+            navBtn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+            nav.dataset.open = expanded ? 'false' : 'true';
+          });
+        }
+      })();
+    </script>
   </body>
 </html>
