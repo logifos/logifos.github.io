@@ -1,0 +1,16 @@
+---
+import Site from '../layouts/Site.astro';
+import StatusNotice from '../components/StatusNotice.astro';
+---
+<Site title="Page not found" description="The requested page could not be found on the Logifos site." page="404">
+  <section class="opening" aria-labelledby="title">
+    <p class="kicker">404 / page not found</p>
+    <h1 id="title">Page not found.</h1>
+    <p class="introduction">The requested page does not exist or has moved.</p>
+    <StatusNotice />
+  </section>
+  <section aria-labelledby="links-title">
+    <h2 id="links-title">Where to go next</h2>
+    <p><a href="/">Return to the home page</a> or inspect the <a href="/status.html">runtime status</a>.</p>
+  </section>
+</Site>
