@@ -10,11 +10,11 @@ const stageEntries = (source: (typeof scoreboard.sources)[number]) =>
     a.localeCompare(b),
   );
 ---
-<Site title="Corpus scoreboard" description="Per-case replay of the reference-renderer corpora — KaTeX, MathJax, JEuclid, WebKit MathML and lasem — through the Logifos pipeline. Refusals are observations, not silent gaps." page="scoreboard">
+<Site title="Corpus scoreboard" description="Per-case replay of the reference corpora — KaTeX, MathJax, JEuclid, WebKit MathML, lasem and plurimath's testsuite — through the Logifos pipeline under two grading fonts. Refusals are observations, not silent gaps." page="scoreboard">
   <section class="opening" aria-labelledby="title">
     <p class="kicker">Scoreboard / reference corpora</p>
     <h1 id="title">Every adopted corpus,<br />replayed case by case.</h1>
-    <p class="introduction">The pinned reference-renderer suites replay through the same parse → transform → write → roundtrip → layout → emit pipeline as the conformance manifest. Cases refuse typed: an honest capability gap, never a silent one.</p>
+    <p class="introduction">The pinned reference suites replay case by case: each document is converted through plurimath's facade, decoded on the wire, laid out with the pinned grading fonts and emitted to SVG. Every outcome is recorded per grading font (Cambria Math and STIX Two Math). Cases refuse typed: an honest capability gap, never a silent one.</p>
     <StatusNotice />
   </section>
   <section id="totals" aria-labelledby="totals-title">
@@ -41,7 +41,7 @@ const stageEntries = (source: (typeof scoreboard.sources)[number]) =>
   </section>
   <section id="refusals" aria-labelledby="refusals-title">
     <h2 id="refusals-title">Where capability stops</h2>
-    <p>The leading refusal categories per corpus name the next work item precisely — an unsupported element in the transform, a missing notation parser, or the font gate that layout requires.</p>
+    <p>Refusals are observations. The remaining categories are the conversion boundary's typed parse and conversion refusals, and <code>MISSING_GLYPH</code> where a grading face is a subset that lacks the decoded character (Arabic letterforms, some mathematical alphanumerics, the Greek theta symbol) — the engine refuses by name rather than painting a substitute glyph.</p>
     <div class="table-scroll" role="region" aria-label="Refusal categories per corpus" tabindex="0">
       <table>
         <caption>Refusal and pass categories by stage</caption>
@@ -63,7 +63,7 @@ const stageEntries = (source: (typeof scoreboard.sources)[number]) =>
   <section id="method" aria-labelledby="method-title">
     <h2 id="method-title">How the scoreboard is produced</h2>
     <p>Fetch the pinned suites with <code>scripts/fetch-reference-corpus.sh</code> in the logifos-rs checkout, then replay with <code>cargo run -p logifos-corpus -- --reference</code>. Every case is flattened into the conformance manifest format and graded by the identical pipeline; the JSON snapshot this page renders is that run's deterministic output.</p>
-    <p>Layout and emission grade against the pinned STIX Two Math face; where it is materialized, cases completing the full roundtrip render to deterministic SVG — the first fonted replay passed 85 lasem cases end to end. Cases stopping at <code>layout/font_not_configured</code> were graded without the font materialized locally.</p>
+    <p>Layout and emission grade against the two pinned grading faces (<code>cambria-math</code> face index 1 and <code>stix-two-math</code>), whose hashes live in <code>corpus/fonts.json</code>. Layout refusal classes other than the grading faces' glyph coverage stand at zero.</p>
     <p><a href="https://github.com/logifos/logifos-rs/tree/main/corpus/reference">Corpus pins and fetch script →</a></p>
   </section>
   <ContractLinks />

@@ -30,6 +30,7 @@ math_constants:                    # any of the 51 OpenType MATH constants, in e
   axis_height: 0.28
   radical_vertical_gap: 0.12
 spacing:
+  profile: iso-80000               # ISO 80000 thin spaces on binary and relational operators
   scale: 1.2                       # multiplies the operator dictionary's spacing
 structures:
   big_operator:
@@ -94,6 +95,21 @@ alt_text: latex                    # the SVG <desc> carries TeX or MathML`}</cod
       </table>
     </div>
     <p>An unknown name refuses with its exact JSON path; values are finite numbers within ±8 em.</p>
+  </section>
+
+  <section id="iso-80000" aria-labelledby="iso-80000-title">
+    <h2 id="iso-80000-title">The ISO 80000 profile</h2>
+    <p><code>spacing.profile: iso-80000</code> applies ISO 80000-1 7.1.3/7.2.1 formula
+    spacing: the binary (medium, 4-unit) and default/relational (5-unit, e.g.
+    <code>=</code>) operator dictionary classes take the thin 3/18 em space. A unary
+    prefix sign stays attached to its operand, an authored <code>lspace</code>/<code>rspace</code>
+    still wins, and an explicit class width or the scale still overrides the preset.</p>
+    <p>The text side of the profile needs no option: a literal U+2009 THIN SPACE
+    (the profile's function-argument spacing, or a number's digit grouping) advances
+    3/18 em as a blank without a glyph lookup, and the engine applies MathML Core's
+    identifier defaults — a single-character identifier is italic unless a
+    <code>mathvariant</code> says otherwise — while honouring explicit and inherited
+    <code>mathvariant</code> values.</p>
   </section>
 
   <section id="precedence" aria-labelledby="precedence-title">

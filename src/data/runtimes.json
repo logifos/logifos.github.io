@@ -4,8 +4,10 @@
     "name": "Rust",
     "package": "logifos-*",
     "repository": "logifos-rs",
-    "development": "No validated compiler minimum is documented here.",
-    "transport": "Rust facade through the shared JSON boundary",
+    "released": null,
+    "install": "engine workspace (unpublished crates)",
+    "development": "Rust 1.95 (workspace MSRV).",
+    "transport": "Rust facade (logifos-facade) through the shared JSON boundary",
     "output": "SVG"
   },
   {
@@ -13,17 +15,21 @@
     "name": "Ruby",
     "package": "logifos",
     "repository": "logifos-ruby",
-    "development": "Ruby 3.2 or later is the bootstrap requirement.",
-    "transport": "Portable native C ABI",
-    "output": "SVG; PNG through svgpng after SVG qualification"
+    "released": "0.1.25",
+    "install": "gem install logifos",
+    "development": "Ruby 3.2 or later.",
+    "transport": "MRI extension (magnus) over logifos-ffi, with a vendored portable C ABI cdylib tier",
+    "output": "SVG"
   },
   {
     "id": "typescript",
     "name": "TypeScript",
-    "package": "logifos-ts",
+    "package": "logifos",
     "repository": "logifos-ts",
-    "development": "Node.js 22 is the development target. Browser support is unqualified.",
-    "transport": "WASM with separate Node and browser entry points",
+    "released": "0.1.25",
+    "install": "npm install logifos",
+    "development": "Node.js 22 or later.",
+    "transport": "WASM transport over an externally built, receipt-pinned artifact (Node and browser entries)",
     "output": "SVG"
   },
   {
@@ -31,8 +37,10 @@
     "name": "Python",
     "package": "logifos",
     "repository": "logifos-python",
-    "development": "Python 3.9 or later is the bootstrap requirement.",
-    "transport": "ctypes over the portable native C ABI",
+    "released": "0.1.25",
+    "install": "pip install logifos",
+    "development": "Python 3.9 or later.",
+    "transport": "PyO3 extension built with maturin, with a ctypes tier for an external logifos_ffi cdylib",
     "output": "SVG"
   }
 ]

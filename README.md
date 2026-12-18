@@ -1,9 +1,11 @@
-# Logifos project status site
+# Logifos project site
 
-Logifos is unreleased. The Rust engine and Ruby, TypeScript and Python runtimes
-do not provide working rendering. This Astro site describes the planned
-architecture and API, development setup, runtime status and migration policy.
-It includes no demo, external assets or deployment workflow.
+Logifos is a Rust math formula engine with Ruby, TypeScript and Python
+runtimes. The runtimes are released in lockstep (0.1.x) and ship the engine
+through their own native or WASM transports. This Astro site documents the
+released runtimes, the wire contract, the architecture, the configuration
+surface and the reference scoreboard, and publishes the project blog as a
+NewsML-G2 feed.
 
 ## Local build and checks
 
@@ -17,62 +19,50 @@ npm run build
 npm run check:site
 npm run check:contracts
 npm run test:contracts
+npm run check:conformance
+npm test
 npm run preview -- --host 127.0.0.1
 ```
 
-Open the preview URL printed by Astro. The navigation links to architecture,
-API, install, status and migration pages. Stop the server with Ctrl-C. To edit
-with live reload, use `npm run dev`.
+Open the preview URL printed by Astro. The navigation links to status,
+scoreboard, architecture, API, configuration, install and migration pages.
+Stop the server with Ctrl-C. The committed `package-lock.json` fixes the
+dependency tree; `dist/`, `node_modules/` and `.astro/` are generated and
+ignored by Git.
 
-The committed `package-lock.json` fixes the dependency tree. The PR build check
-runs the same install, build, built-page and contract-link checks. It does not deploy.
-`dist/`, `node_modules/`, and `.astro/` are generated and ignored by Git.
-
-The built-site check reads all six HTML pages and verifies scaffold and release
-notices, all four runtimes, navigation, local files and fragments, and the MIT
-notice. It also rejects registry installation commands on the install page.
+The built-site check reads all ten HTML pages and verifies the released status
+notice, the runtime components on the home and status pages, navigation,
+local files and fragments, the MIT notice, and the registry install commands.
 External links are checked for HTTPS syntax; no check makes network calls.
 
 ## Contract references
 
 The wire contract belongs to `logifos-rs`, not this site. The metadata in
-`src/data/contract.json` records an immutable unreleased revision, target wire
-versions and reference paths. It is not a release ledger or a schema copy.
-The API and status pages generate their contract links from that metadata.
-Formula and MathML syntax payload pins are still unresolved.
+`src/data/contract.json` records the pinned engine revision, wire versions
+and reference paths. It is not a release ledger or a schema copy. The API and
+status pages generate their contract links from that metadata.
 
 `npm run check:contracts` checks built links, version labels and the target
 negotiation example for consistency. It rejects mutable revisions and schema
 copies under source/public/contract paths. To inspect the actual pinned files
-in an existing core checkout, also run:
+in an existing core checkout, run:
 
 ```sh
 npm run check:contracts -- --core-checkout /path/to/logifos-rs
 ```
 
-That mode uses read-only `git show` at the recorded revision, checks request and
-response version constants, resolves internal schema references and confirms the
-documented unresolved external pins. It never fetches, checks out or modifies
-the supplied repository. The pinned commit must already exist locally.
-
 `npm run test:contracts` exercises rejection of mutable revisions and links,
 unqualified release labels, missing references, stale versions/examples and
-absent build output. It uses temporary copies of the built pages, not schemas.
-
-Neither mode verifies remote link availability, engine execution, installed
-runtime packages or release support. No release has been qualified; a future
-release-backed documentation update must use its pinned core compatibility data.
+absent build output. `npm test` builds the site and checks the NewsML-G2 feed
+emission for every dated post in `src/pages/blog`.
 
 ## Contents
 
-- `src/pages/`: home, architecture, API, install, status, migration and the MIT notice.
-- `src/components/`: shared unreleased notice and pinned contract references.
-- `src/data/`: contract reference metadata and development runtime descriptions.
-- `src/layouts/Site.astro`: shared document, navigation, and footer.
-- `src/styles/site.css`: local styles using system fonts.
-- `tools/check-built-site.mjs`: focused built-output assertions.
-- `tools/check-contract-links.py`: offline contract/version/schema-reference checks.
-- `.github/workflows/check.yml`: PR install and build check.
+- `src/pages/`: home, status, scoreboard, architecture, API, configuration, install, migration and the blog.
+- `src/pages/blog/`: dated posts, emitted to the NewsML-G2 feed.
+- `src/data/`: contract metadata, runtime matrix and the reference scoreboard.
+- `src/components/`, `src/layouts/`, `src/styles/`: shared chrome and styles.
+- `tools/`, `scripts/`, `tests/`: the offline build, contract and conformance checks.
 
 ## License
 

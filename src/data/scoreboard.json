@@ -1,440 +1,414 @@
 {
   "format_version": 1,
+  "totals": {
+    "pass": 16550,
+    "refusal": 1604,
+    "failure": 0
+  },
   "sources": [
     {
-      "categories": {
-        "refusal:parse:unsafe_xml": 1,
-        "refusal:parse:unsupported_syntax": 1,
-        "refusal:transform:unsupported_attribute": 1,
-        "refusal:transform:unsupported_element": 1
-      },
-      "counts": {
-        "failure": 0,
-        "pass": 0,
-        "refusal": 4
-      },
+      "id": "jeuclid",
+      "revision": "1dd19534348ba6e146a8eed293446430e104f603",
       "font": {
         "id": "cambria-math",
         "sha256": "fd0d6fea5a3318e39bdcd14bf60fb6bae5af787ce4dd42a048be2a1cf62a2d1f"
       },
-      "id": "jeuclid",
-      "revision": "1dd19534348ba6e146a8eed293446430e104f603",
-      "stage_counts": {
-        "parse:pass:complete": 2,
-        "parse:refusal:unsafe_xml": 1,
-        "parse:refusal:unsupported_syntax": 1,
-        "transform:refusal:unsupported_attribute": 1,
-        "transform:refusal:unsupported_element": 1
+      "total": 4,
+      "counts": {
+        "pass": 1,
+        "refusal": 3,
+        "failure": 0
       },
-      "total": 4
+      "categories": {
+        "refusal:parse:INCOMPLETE_XML_TRANSLATION": 2,
+        "pass:emit:complete": 1,
+        "refusal:parse:PARSE_ERROR": 1
+      },
+      "stage_counts": {
+        "parse:refusal:INCOMPLETE_XML_TRANSLATION": 2,
+        "parse:pass:complete": 1,
+        "transform:pass:complete": 1,
+        "layout:pass:complete": 1,
+        "emit:pass:complete": 1,
+        "parse:refusal:PARSE_ERROR": 1
+      }
     },
     {
-      "categories": {
-        "refusal:parse:unsafe_xml": 1,
-        "refusal:parse:unsupported_syntax": 1,
-        "refusal:transform:unsupported_attribute": 1,
-        "refusal:transform:unsupported_element": 1
-      },
-      "counts": {
-        "failure": 0,
-        "pass": 0,
-        "refusal": 4
-      },
+      "id": "jeuclid",
+      "revision": "1dd19534348ba6e146a8eed293446430e104f603",
       "font": {
         "id": "stix-two-math",
         "sha256": "562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de"
       },
-      "id": "jeuclid",
-      "revision": "1dd19534348ba6e146a8eed293446430e104f603",
-      "stage_counts": {
-        "parse:pass:complete": 2,
-        "parse:refusal:unsafe_xml": 1,
-        "parse:refusal:unsupported_syntax": 1,
-        "transform:refusal:unsupported_attribute": 1,
-        "transform:refusal:unsupported_element": 1
+      "total": 4,
+      "counts": {
+        "pass": 1,
+        "refusal": 3,
+        "failure": 0
       },
-      "total": 4
+      "categories": {
+        "refusal:parse:INCOMPLETE_XML_TRANSLATION": 2,
+        "pass:emit:complete": 1,
+        "refusal:parse:PARSE_ERROR": 1
+      },
+      "stage_counts": {
+        "parse:refusal:INCOMPLETE_XML_TRANSLATION": 2,
+        "parse:pass:complete": 1,
+        "transform:pass:complete": 1,
+        "layout:pass:complete": 1,
+        "emit:pass:complete": 1,
+        "parse:refusal:PARSE_ERROR": 1
+      }
     },
     {
-      "categories": {
-        "refusal:input:latex_not_yet_supported": 128
-      },
-      "counts": {
-        "failure": 0,
-        "pass": 0,
-        "refusal": 128
-      },
+      "id": "katex",
+      "revision": "9b2280dee4acb4da7d866dbaccad120b00949c27",
       "font": {
         "id": "cambria-math",
         "sha256": "fd0d6fea5a3318e39bdcd14bf60fb6bae5af787ce4dd42a048be2a1cf62a2d1f"
       },
-      "id": "katex",
-      "revision": "9b2280dee4acb4da7d866dbaccad120b00949c27",
-      "stage_counts": {
-        "input:refusal:latex_not_yet_supported": 128
+      "total": 128,
+      "counts": {
+        "pass": 28,
+        "refusal": 100,
+        "failure": 0
       },
-      "total": 128
+      "categories": {
+        "pass:emit:complete": 28,
+        "refusal:parse:PARSE_ERROR": 91,
+        "refusal:parse:INCOMPLETE_TEXT_TRANSLATION": 8,
+        "refusal:layout:MISSING_GLYPH": 1
+      },
+      "stage_counts": {
+        "parse:pass:complete": 29,
+        "transform:pass:complete": 29,
+        "layout:pass:complete": 28,
+        "emit:pass:complete": 28,
+        "parse:refusal:PARSE_ERROR": 91,
+        "parse:refusal:INCOMPLETE_TEXT_TRANSLATION": 8,
+        "layout:refusal:MISSING_GLYPH": 1
+      }
     },
     {
-      "categories": {
-        "refusal:input:latex_not_yet_supported": 128
-      },
-      "counts": {
-        "failure": 0,
-        "pass": 0,
-        "refusal": 128
-      },
+      "id": "katex",
+      "revision": "9b2280dee4acb4da7d866dbaccad120b00949c27",
       "font": {
         "id": "stix-two-math",
         "sha256": "562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de"
       },
-      "id": "katex",
-      "revision": "9b2280dee4acb4da7d866dbaccad120b00949c27",
-      "stage_counts": {
-        "input:refusal:latex_not_yet_supported": 128
+      "total": 128,
+      "counts": {
+        "pass": 28,
+        "refusal": 100,
+        "failure": 0
       },
-      "total": 128
+      "categories": {
+        "pass:emit:complete": 28,
+        "refusal:parse:PARSE_ERROR": 91,
+        "refusal:parse:INCOMPLETE_TEXT_TRANSLATION": 8,
+        "refusal:layout:MISSING_GLYPH": 1
+      },
+      "stage_counts": {
+        "parse:pass:complete": 29,
+        "transform:pass:complete": 29,
+        "layout:pass:complete": 28,
+        "emit:pass:complete": 28,
+        "parse:refusal:PARSE_ERROR": 91,
+        "parse:refusal:INCOMPLETE_TEXT_TRANSLATION": 8,
+        "layout:refusal:MISSING_GLYPH": 1
+      }
     },
     {
+      "id": "katex-wire",
+      "revision": "74dbffe4c50e5ed33d25e0f29caddf7e8db776ad",
+      "font": {
+        "id": "cambria-math",
+        "sha256": "fd0d6fea5a3318e39bdcd14bf60fb6bae5af787ce4dd42a048be2a1cf62a2d1f"
+      },
+      "total": 128,
+      "counts": {
+        "pass": 68,
+        "refusal": 60,
+        "failure": 0
+      },
       "categories": {
-        "pass:emit:complete": 198,
+        "pass:emit:complete": 68,
+        "refusal:conversion:INCOMPLETE_TEXT_TRANSLATION": 16,
+        "refusal:conversion:PARSE_ERROR": 42,
+        "refusal:layout:MISSING_GLYPH": 2
+      },
+      "stage_counts": {
+        "wire:pass:complete": 70,
+        "layout:pass:complete": 68,
+        "emit:pass:complete": 68,
+        "conversion:refusal:INCOMPLETE_TEXT_TRANSLATION": 16,
+        "conversion:refusal:PARSE_ERROR": 42,
+        "layout:refusal:MISSING_GLYPH": 2
+      }
+    },
+    {
+      "id": "katex-wire",
+      "revision": "74dbffe4c50e5ed33d25e0f29caddf7e8db776ad",
+      "font": {
+        "id": "stix-two-math",
+        "sha256": "562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de"
+      },
+      "total": 128,
+      "counts": {
+        "pass": 69,
+        "refusal": 59,
+        "failure": 0
+      },
+      "categories": {
+        "pass:emit:complete": 69,
+        "refusal:conversion:INCOMPLETE_TEXT_TRANSLATION": 16,
+        "refusal:conversion:PARSE_ERROR": 42,
+        "refusal:layout:MISSING_GLYPH": 1
+      },
+      "stage_counts": {
+        "wire:pass:complete": 70,
+        "layout:pass:complete": 69,
+        "emit:pass:complete": 69,
+        "conversion:refusal:INCOMPLETE_TEXT_TRANSLATION": 16,
+        "conversion:refusal:PARSE_ERROR": 42,
+        "layout:refusal:MISSING_GLYPH": 1
+      }
+    },
+    {
+      "id": "lasem",
+      "revision": "e657038b7f348a91fabd06da192aedef137bd2f2",
+      "font": {
+        "id": "cambria-math",
+        "sha256": "fd0d6fea5a3318e39bdcd14bf60fb6bae5af787ce4dd42a048be2a1cf62a2d1f"
+      },
+      "total": 422,
+      "counts": {
+        "pass": 403,
+        "refusal": 19,
+        "failure": 0
+      },
+      "categories": {
+        "pass:emit:complete": 403,
+        "refusal:layout:MISSING_GLYPH": 8,
+        "refusal:parse:INCOMPLETE_XML_TRANSLATION": 6,
+        "refusal:parse:PARSE_ERROR": 5
+      },
+      "stage_counts": {
+        "parse:pass:complete": 411,
+        "transform:pass:complete": 411,
+        "layout:pass:complete": 403,
+        "emit:pass:complete": 403,
+        "layout:refusal:MISSING_GLYPH": 8,
+        "parse:refusal:INCOMPLETE_XML_TRANSLATION": 6,
+        "parse:refusal:PARSE_ERROR": 5
+      }
+    },
+    {
+      "id": "lasem",
+      "revision": "e657038b7f348a91fabd06da192aedef137bd2f2",
+      "font": {
+        "id": "stix-two-math",
+        "sha256": "562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de"
+      },
+      "total": 422,
+      "counts": {
+        "pass": 407,
+        "refusal": 15,
+        "failure": 0
+      },
+      "categories": {
+        "pass:emit:complete": 407,
+        "refusal:parse:INCOMPLETE_XML_TRANSLATION": 6,
+        "refusal:layout:MISSING_GLYPH": 4,
+        "refusal:parse:PARSE_ERROR": 5
+      },
+      "stage_counts": {
+        "parse:pass:complete": 411,
+        "transform:pass:complete": 411,
+        "layout:pass:complete": 407,
+        "emit:pass:complete": 407,
+        "parse:refusal:INCOMPLETE_XML_TRANSLATION": 6,
+        "layout:refusal:MISSING_GLYPH": 4,
+        "parse:refusal:PARSE_ERROR": 5
+      }
+    },
+    {
+      "id": "mathjax",
+      "revision": "7feeafff7b1deb0ccd9dfd329d59da7a3ba5c14a",
+      "font": {
+        "id": "cambria-math",
+        "sha256": "fd0d6fea5a3318e39bdcd14bf60fb6bae5af787ce4dd42a048be2a1cf62a2d1f"
+      },
+      "total": 2254,
+      "counts": {
+        "pass": 2088,
+        "refusal": 166,
+        "failure": 0
+      },
+      "categories": {
+        "pass:emit:complete": 2088,
+        "refusal:parse:PARSE_ERROR": 27,
+        "refusal:parse:INCOMPLETE_XML_TRANSLATION": 52,
+        "refusal:layout:MISSING_GLYPH": 85,
+        "refusal:parse:invalid_utf8": 2
+      },
+      "stage_counts": {
+        "parse:pass:complete": 2173,
+        "transform:pass:complete": 2173,
+        "layout:pass:complete": 2088,
+        "emit:pass:complete": 2088,
+        "parse:refusal:PARSE_ERROR": 27,
+        "parse:refusal:INCOMPLETE_XML_TRANSLATION": 52,
+        "layout:refusal:MISSING_GLYPH": 85,
+        "parse:refusal:invalid_utf8": 2
+      }
+    },
+    {
+      "id": "mathjax",
+      "revision": "7feeafff7b1deb0ccd9dfd329d59da7a3ba5c14a",
+      "font": {
+        "id": "stix-two-math",
+        "sha256": "562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de"
+      },
+      "total": 2254,
+      "counts": {
+        "pass": 2165,
+        "refusal": 89,
+        "failure": 0
+      },
+      "categories": {
+        "pass:emit:complete": 2165,
+        "refusal:parse:PARSE_ERROR": 27,
+        "refusal:parse:INCOMPLETE_XML_TRANSLATION": 52,
+        "refusal:layout:MISSING_GLYPH": 8,
+        "refusal:parse:invalid_utf8": 2
+      },
+      "stage_counts": {
+        "parse:pass:complete": 2173,
+        "transform:pass:complete": 2173,
+        "layout:pass:complete": 2165,
+        "emit:pass:complete": 2165,
+        "parse:refusal:PARSE_ERROR": 27,
+        "parse:refusal:INCOMPLETE_XML_TRANSLATION": 52,
+        "layout:refusal:MISSING_GLYPH": 8,
+        "parse:refusal:invalid_utf8": 2
+      }
+    },
+    {
+      "id": "plurimath-testsuite",
+      "revision": "5ab4ce0814b5b10405196b01a33f7b4aa49d5b12",
+      "font": {
+        "id": "cambria-math",
+        "sha256": "fd0d6fea5a3318e39bdcd14bf60fb6bae5af787ce4dd42a048be2a1cf62a2d1f"
+      },
+      "total": 2112,
+      "counts": {
+        "pass": 1991,
+        "refusal": 121,
+        "failure": 0
+      },
+      "categories": {
+        "pass:emit:complete": 1991,
         "refusal:layout:MISSING_GLYPH": 23,
-        "refusal:layout:NOT_IMPLEMENTED": 14,
-        "refusal:parse:malformed_xml": 1,
-        "refusal:parse:unsupported_syntax": 6,
-        "refusal:transform:invalid_structure": 2,
-        "refusal:transform:unsupported_attribute": 167,
-        "refusal:transform:unsupported_element": 5,
-        "refusal:writer:invalid_structure": 6
+        "refusal:parse:PARSE_ERROR": 84,
+        "refusal:parse:INCOMPLETE_XML_TRANSLATION": 14
       },
-      "counts": {
-        "failure": 0,
-        "pass": 198,
-        "refusal": 224
-      },
-      "font": {
-        "id": "cambria-math",
-        "sha256": "fd0d6fea5a3318e39bdcd14bf60fb6bae5af787ce4dd42a048be2a1cf62a2d1f"
-      },
-      "id": "lasem",
-      "revision": "e657038b7f348a91fabd06da192aedef137bd2f2",
       "stage_counts": {
-        "emit:pass:complete": 198,
-        "layout:pass:complete": 198,
+        "parse:pass:complete": 2014,
+        "transform:pass:complete": 2014,
+        "layout:pass:complete": 1991,
+        "emit:pass:complete": 1991,
         "layout:refusal:MISSING_GLYPH": 23,
-        "layout:refusal:NOT_IMPLEMENTED": 14,
-        "parse:pass:complete": 415,
-        "parse:refusal:malformed_xml": 1,
-        "parse:refusal:unsupported_syntax": 6,
-        "roundtrip:pass:complete": 235,
-        "transform:pass:complete": 241,
-        "transform:refusal:invalid_structure": 2,
-        "transform:refusal:unsupported_attribute": 167,
-        "transform:refusal:unsupported_element": 5,
-        "writer:pass:complete": 235,
-        "writer:refusal:invalid_structure": 6
-      },
-      "total": 422
+        "parse:refusal:PARSE_ERROR": 84,
+        "parse:refusal:INCOMPLETE_XML_TRANSLATION": 14
+      }
     },
     {
-      "categories": {
-        "pass:emit:complete": 200,
-        "refusal:layout:MISSING_GLYPH": 21,
-        "refusal:layout:NOT_IMPLEMENTED": 14,
-        "refusal:parse:malformed_xml": 1,
-        "refusal:parse:unsupported_syntax": 6,
-        "refusal:transform:invalid_structure": 2,
-        "refusal:transform:unsupported_attribute": 167,
-        "refusal:transform:unsupported_element": 5,
-        "refusal:writer:invalid_structure": 6
-      },
-      "counts": {
-        "failure": 0,
-        "pass": 200,
-        "refusal": 222
-      },
-      "font": {
-        "id": "stix-two-math",
-        "sha256": "562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de"
-      },
-      "id": "lasem",
-      "revision": "e657038b7f348a91fabd06da192aedef137bd2f2",
-      "stage_counts": {
-        "emit:pass:complete": 200,
-        "layout:pass:complete": 200,
-        "layout:refusal:MISSING_GLYPH": 21,
-        "layout:refusal:NOT_IMPLEMENTED": 14,
-        "parse:pass:complete": 415,
-        "parse:refusal:malformed_xml": 1,
-        "parse:refusal:unsupported_syntax": 6,
-        "roundtrip:pass:complete": 235,
-        "transform:pass:complete": 241,
-        "transform:refusal:invalid_structure": 2,
-        "transform:refusal:unsupported_attribute": 167,
-        "transform:refusal:unsupported_element": 5,
-        "writer:pass:complete": 235,
-        "writer:refusal:invalid_structure": 6
-      },
-      "total": 422
-    },
-    {
-      "categories": {
-        "pass:emit:complete": 1087,
-        "refusal:layout:MISSING_GLYPH": 72,
-        "refusal:layout:NOT_IMPLEMENTED": 131,
-        "refusal:parse:invalid_utf8": 2,
-        "refusal:parse:malformed_xml": 30,
-        "refusal:parse:unsafe_xml": 43,
-        "refusal:parse:unsupported_syntax": 3,
-        "refusal:transform:invalid_structure": 11,
-        "refusal:transform:unsupported_attribute": 854,
-        "refusal:transform:unsupported_element": 17,
-        "refusal:writer:invalid_structure": 4
-      },
-      "counts": {
-        "failure": 0,
-        "pass": 1087,
-        "refusal": 1167
-      },
-      "font": {
-        "id": "cambria-math",
-        "sha256": "fd0d6fea5a3318e39bdcd14bf60fb6bae5af787ce4dd42a048be2a1cf62a2d1f"
-      },
-      "id": "mathjax",
-      "revision": "7feeafff7b1deb0ccd9dfd329d59da7a3ba5c14a",
-      "stage_counts": {
-        "emit:pass:complete": 1087,
-        "layout:pass:complete": 1087,
-        "layout:refusal:MISSING_GLYPH": 72,
-        "layout:refusal:NOT_IMPLEMENTED": 131,
-        "parse:pass:complete": 2176,
-        "parse:refusal:invalid_utf8": 2,
-        "parse:refusal:malformed_xml": 30,
-        "parse:refusal:unsafe_xml": 43,
-        "parse:refusal:unsupported_syntax": 3,
-        "roundtrip:pass:complete": 1290,
-        "transform:pass:complete": 1294,
-        "transform:refusal:invalid_structure": 11,
-        "transform:refusal:unsupported_attribute": 854,
-        "transform:refusal:unsupported_element": 17,
-        "writer:pass:complete": 1290,
-        "writer:refusal:invalid_structure": 4
-      },
-      "total": 2254
-    },
-    {
-      "categories": {
-        "pass:emit:complete": 1134,
-        "refusal:layout:MISSING_GLYPH": 25,
-        "refusal:layout:NOT_IMPLEMENTED": 131,
-        "refusal:parse:invalid_utf8": 2,
-        "refusal:parse:malformed_xml": 30,
-        "refusal:parse:unsafe_xml": 43,
-        "refusal:parse:unsupported_syntax": 3,
-        "refusal:transform:invalid_structure": 11,
-        "refusal:transform:unsupported_attribute": 854,
-        "refusal:transform:unsupported_element": 17,
-        "refusal:writer:invalid_structure": 4
-      },
-      "counts": {
-        "failure": 0,
-        "pass": 1134,
-        "refusal": 1120
-      },
-      "font": {
-        "id": "stix-two-math",
-        "sha256": "562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de"
-      },
-      "id": "mathjax",
-      "revision": "7feeafff7b1deb0ccd9dfd329d59da7a3ba5c14a",
-      "stage_counts": {
-        "emit:pass:complete": 1134,
-        "layout:pass:complete": 1134,
-        "layout:refusal:MISSING_GLYPH": 25,
-        "layout:refusal:NOT_IMPLEMENTED": 131,
-        "parse:pass:complete": 2176,
-        "parse:refusal:invalid_utf8": 2,
-        "parse:refusal:malformed_xml": 30,
-        "parse:refusal:unsafe_xml": 43,
-        "parse:refusal:unsupported_syntax": 3,
-        "roundtrip:pass:complete": 1290,
-        "transform:pass:complete": 1294,
-        "transform:refusal:invalid_structure": 11,
-        "transform:refusal:unsupported_attribute": 854,
-        "transform:refusal:unsupported_element": 17,
-        "writer:pass:complete": 1290,
-        "writer:refusal:invalid_structure": 4
-      },
-      "total": 2254
-    },
-    {
-      "categories": {
-        "pass:emit:complete": 1862,
-        "refusal:layout:MISSING_GLYPH": 52,
-        "refusal:layout:NOT_IMPLEMENTED": 14,
-        "refusal:parse:malformed_xml": 84,
-        "refusal:transform:unsupported_attribute": 58,
-        "refusal:transform:unsupported_element": 35,
-        "refusal:writer:invalid_structure": 7
-      },
-      "counts": {
-        "failure": 0,
-        "pass": 1862,
-        "refusal": 250
-      },
-      "font": {
-        "id": "cambria-math",
-        "sha256": "fd0d6fea5a3318e39bdcd14bf60fb6bae5af787ce4dd42a048be2a1cf62a2d1f"
-      },
       "id": "plurimath-testsuite",
       "revision": "5ab4ce0814b5b10405196b01a33f7b4aa49d5b12",
-      "stage_counts": {
-        "emit:pass:complete": 1862,
-        "layout:pass:complete": 1862,
-        "layout:refusal:MISSING_GLYPH": 52,
-        "layout:refusal:NOT_IMPLEMENTED": 14,
-        "parse:pass:complete": 2028,
-        "parse:refusal:malformed_xml": 84,
-        "roundtrip:pass:complete": 1928,
-        "transform:pass:complete": 1935,
-        "transform:refusal:unsupported_attribute": 58,
-        "transform:refusal:unsupported_element": 35,
-        "writer:pass:complete": 1928,
-        "writer:refusal:invalid_structure": 7
-      },
-      "total": 2112
-    },
-    {
-      "categories": {
-        "pass:emit:complete": 1869,
-        "refusal:layout:MISSING_GLYPH": 45,
-        "refusal:layout:NOT_IMPLEMENTED": 14,
-        "refusal:parse:malformed_xml": 84,
-        "refusal:transform:unsupported_attribute": 58,
-        "refusal:transform:unsupported_element": 35,
-        "refusal:writer:invalid_structure": 7
-      },
-      "counts": {
-        "failure": 0,
-        "pass": 1869,
-        "refusal": 243
-      },
       "font": {
         "id": "stix-two-math",
         "sha256": "562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de"
       },
-      "id": "plurimath-testsuite",
-      "revision": "5ab4ce0814b5b10405196b01a33f7b4aa49d5b12",
-      "stage_counts": {
-        "emit:pass:complete": 1869,
-        "layout:pass:complete": 1869,
-        "layout:refusal:MISSING_GLYPH": 45,
-        "layout:refusal:NOT_IMPLEMENTED": 14,
-        "parse:pass:complete": 2028,
-        "parse:refusal:malformed_xml": 84,
-        "roundtrip:pass:complete": 1928,
-        "transform:pass:complete": 1935,
-        "transform:refusal:unsupported_attribute": 58,
-        "transform:refusal:unsupported_element": 35,
-        "writer:pass:complete": 1928,
-        "writer:refusal:invalid_structure": 7
+      "total": 2112,
+      "counts": {
+        "pass": 1998,
+        "refusal": 114,
+        "failure": 0
       },
-      "total": 2112
+      "categories": {
+        "pass:emit:complete": 1998,
+        "refusal:layout:MISSING_GLYPH": 16,
+        "refusal:parse:PARSE_ERROR": 84,
+        "refusal:parse:INCOMPLETE_XML_TRANSLATION": 14
+      },
+      "stage_counts": {
+        "parse:pass:complete": 2014,
+        "transform:pass:complete": 2014,
+        "layout:pass:complete": 1998,
+        "emit:pass:complete": 1998,
+        "layout:refusal:MISSING_GLYPH": 16,
+        "parse:refusal:PARSE_ERROR": 84,
+        "parse:refusal:INCOMPLETE_XML_TRANSLATION": 14
+      }
     },
     {
-      "categories": {
-        "pass:emit:complete": 2840,
-        "refusal:layout:MISSING_GLYPH": 199,
-        "refusal:layout:NOT_IMPLEMENTED": 10,
-        "refusal:layout:RESOURCE_LIMIT": 1,
-        "refusal:parse:malformed_xml": 36,
-        "refusal:parse:unsafe_xml": 6,
-        "refusal:transform:invalid_structure": 316,
-        "refusal:transform:unsupported_attribute": 599,
-        "refusal:transform:unsupported_content": 1,
-        "refusal:transform:unsupported_element": 20,
-        "refusal:writer:invalid_structure": 1
-      },
-      "counts": {
-        "failure": 0,
-        "pass": 2840,
-        "refusal": 1189
-      },
+      "id": "webkit-mathml",
+      "revision": "c452784b757b1512c9dc6c01f490649976c51230",
       "font": {
         "id": "cambria-math",
         "sha256": "fd0d6fea5a3318e39bdcd14bf60fb6bae5af787ce4dd42a048be2a1cf62a2d1f"
       },
-      "id": "webkit-mathml",
-      "revision": "c452784b757b1512c9dc6c01f490649976c51230",
-      "stage_counts": {
-        "emit:pass:complete": 2840,
-        "layout:pass:complete": 2840,
-        "layout:refusal:MISSING_GLYPH": 199,
-        "layout:refusal:NOT_IMPLEMENTED": 10,
-        "layout:refusal:RESOURCE_LIMIT": 1,
-        "parse:pass:complete": 3987,
-        "parse:refusal:malformed_xml": 36,
-        "parse:refusal:unsafe_xml": 6,
-        "roundtrip:pass:complete": 3050,
-        "transform:pass:complete": 3051,
-        "transform:refusal:invalid_structure": 316,
-        "transform:refusal:unsupported_attribute": 599,
-        "transform:refusal:unsupported_content": 1,
-        "transform:refusal:unsupported_element": 20,
-        "writer:pass:complete": 3050,
-        "writer:refusal:invalid_structure": 1
+      "total": 4029,
+      "counts": {
+        "pass": 3621,
+        "refusal": 408,
+        "failure": 0
       },
-      "total": 4029
+      "categories": {
+        "pass:emit:complete": 3621,
+        "refusal:parse:INCOMPLETE_XML_TRANSLATION": 75,
+        "refusal:parse:PARSE_ERROR": 38,
+        "refusal:layout:MISSING_GLYPH": 295
+      },
+      "stage_counts": {
+        "parse:pass:complete": 3916,
+        "transform:pass:complete": 3916,
+        "layout:pass:complete": 3621,
+        "emit:pass:complete": 3621,
+        "parse:refusal:INCOMPLETE_XML_TRANSLATION": 75,
+        "parse:refusal:PARSE_ERROR": 38,
+        "layout:refusal:MISSING_GLYPH": 295
+      }
     },
     {
-      "categories": {
-        "pass:emit:complete": 2893,
-        "refusal:layout:MISSING_GLYPH": 146,
-        "refusal:layout:NOT_IMPLEMENTED": 10,
-        "refusal:layout:RESOURCE_LIMIT": 1,
-        "refusal:parse:malformed_xml": 36,
-        "refusal:parse:unsafe_xml": 6,
-        "refusal:transform:invalid_structure": 316,
-        "refusal:transform:unsupported_attribute": 599,
-        "refusal:transform:unsupported_content": 1,
-        "refusal:transform:unsupported_element": 20,
-        "refusal:writer:invalid_structure": 1
-      },
-      "counts": {
-        "failure": 0,
-        "pass": 2893,
-        "refusal": 1136
-      },
+      "id": "webkit-mathml",
+      "revision": "c452784b757b1512c9dc6c01f490649976c51230",
       "font": {
         "id": "stix-two-math",
         "sha256": "562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de"
       },
-      "id": "webkit-mathml",
-      "revision": "c452784b757b1512c9dc6c01f490649976c51230",
-      "stage_counts": {
-        "emit:pass:complete": 2893,
-        "layout:pass:complete": 2893,
-        "layout:refusal:MISSING_GLYPH": 146,
-        "layout:refusal:NOT_IMPLEMENTED": 10,
-        "layout:refusal:RESOURCE_LIMIT": 1,
-        "parse:pass:complete": 3987,
-        "parse:refusal:malformed_xml": 36,
-        "parse:refusal:unsafe_xml": 6,
-        "roundtrip:pass:complete": 3050,
-        "transform:pass:complete": 3051,
-        "transform:refusal:invalid_structure": 316,
-        "transform:refusal:unsupported_attribute": 599,
-        "transform:refusal:unsupported_content": 1,
-        "transform:refusal:unsupported_element": 20,
-        "writer:pass:complete": 3050,
-        "writer:refusal:invalid_structure": 1
+      "total": 4029,
+      "counts": {
+        "pass": 3682,
+        "refusal": 347,
+        "failure": 0
       },
-      "total": 4029
+      "categories": {
+        "pass:emit:complete": 3682,
+        "refusal:parse:INCOMPLETE_XML_TRANSLATION": 75,
+        "refusal:parse:PARSE_ERROR": 38,
+        "refusal:layout:MISSING_GLYPH": 234
+      },
+      "stage_counts": {
+        "parse:pass:complete": 3916,
+        "transform:pass:complete": 3916,
+        "layout:pass:complete": 3682,
+        "emit:pass:complete": 3682,
+        "parse:refusal:INCOMPLETE_XML_TRANSLATION": 75,
+        "parse:refusal:PARSE_ERROR": 38,
+        "layout:refusal:MISSING_GLYPH": 234
+      }
     }
-  ],
-  "totals": {
-    "failure": 0,
-    "pass": 12083,
-    "refusal": 5815
-  }
+  ]
 }

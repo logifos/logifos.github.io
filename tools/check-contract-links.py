@@ -153,7 +153,7 @@ def check_core(checkout, data):
     pins = json.loads(sources["payload_pins"])
     for name in ("formula", "mathml_syntax"):
         require(all(pins[name][key] is None for key in ("revision", "schema_path", "sha256")), f"{name}: payload pin changed; review unresolved-pin documentation")
-    require("does **not** implement it" in sources["guide"], "review the documented implementation status")
+    require("The Rust facade implements ABI 1" in sources["guide"], "review the documented implementation status")
     return ref_count
 
 

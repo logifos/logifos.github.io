@@ -35,9 +35,9 @@ for (const filename of filenames) {
   }
   const notice = nodes.find((node) => attributes(node).id === 'bootstrap-notice');
   assert.ok(notice, `${filename}: missing status notice`);
-  assert.match(visible(notice), /Scaffold stage\./, `${filename}: missing scaffold limitation`);
-  assert.match(visible(notice), /Rendering is unavailable/, `${filename}: missing rendering limitation`);
-  assert.match(visible(notice), /Nothing is released/, `${filename}: missing release limitation`);
+  assert.match(visible(notice), /Released\./, `${filename}: missing release status`);
+  assert.match(visible(notice), /0\.1\.\d+/, `${filename}: missing release version`);
+  assert.doesNotMatch(visible(notice), /Scaffold stage|Rendering is unavailable|Nothing is released/, `${filename}: stale scaffold limitation`);
   const nav = nodes.find((node) => node.tagName === 'nav');
   for (const target of navPages) {
     assert.ok(descendants(nav).some((node) => attributes(node).href === `/${target}`), `${filename}: missing navigation to ${target}`);
@@ -58,12 +58,13 @@ for (const filename of ['index.html', 'status.html']) {
   const components = pages.get(filename).nodes.filter((node) => attributes(node)['data-component']);
   assert.deepEqual(components.map((node) => attributes(node)['data-component']).sort(), ['python', 'ruby', 'rust', 'typescript']);
   for (const node of components) {
-    assert.equal(attributes(node)['data-status'], 'scaffold');
-    assert.match(visible(node), /Scaffold/);
-    assert.match(visible(node), /rendering is unavailable/);
+    const status = attributes(node)['data-status'];
+    assert.ok(['released', 'unpublished'].includes(status), `${filename}: unexpected runtime status ${status}`);
+    assert.match(visible(node), status === 'released' ? /0\.1\.\d+/ : /Unpublished/);
   }
+  assert.equal(components.filter((node) => attributes(node)['data-status'] === 'released').length, 3);
 }
-assert.match(visible({ childNodes: pages.get('architecture.html').nodes.filter((node) => node.tagName === 'main') }), /No phase completion is claimed/);
+assert.match(visible({ childNodes: pages.get('architecture.html').nodes.filter((node) => node.tagName === 'main') }), /plurimath/);
 for (const [filename, marker] of [
   ['status.html', 'runtime-matrix'], ['api.html', 'operations'],
   ['install.html', 'runtimes'], ['migration.html', 'compatibility'],
@@ -71,12 +72,13 @@ for (const [filename, marker] of [
   assert.ok(pages.get(filename).ids.includes(marker), `${filename}: missing ${marker}`);
 }
 const installText = visible({ childNodes: pages.get('install.html').nodes });
-assert.match(installText, /development checkouts only/);
+assert.match(installText, /gem install logifos/);
+assert.match(installText, /npm install logifos/);
+assert.match(installText, /pip install logifos/);
 assert.match(installText, /npm ci/);
 assert.match(installText, /npm run check:contracts/);
-assert.doesNotMatch(installText, /(?:gem|pip|npm) install|cargo add/, 'registry install instructions are premature');
 const matrix = pages.get('status.html').nodes.find((node) => node.tagName === 'table');
-for (const label of ['Released renderer', 'Development requirement', 'Planned transport', 'Planned output']) {
+for (const label of ['Released version', 'Install', 'Transport', 'Output']) {
   assert.ok(descendants(matrix).some((node) => node.tagName === 'th' && visible(node) === label), `runtime matrix: missing ${label}`);
 }
 
@@ -106,4 +108,4 @@ for (const [filename, page] of pages) {
     }
   }
 }
-console.log(`PASS: ${pages.size} built pages, 4 scaffold runtimes on home/status, ${localLinks} local links, matching MIT notice`);
+console.log(`PASS: ${pages.size} built pages, released runtimes on home/status, ${localLinks} local links, matching MIT notice`);

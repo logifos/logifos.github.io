@@ -3,30 +3,35 @@ import Site from '../layouts/Site.astro';
 import StatusNotice from '../components/StatusNotice.astro';
 import runtimes from '../data/runtimes.json';
 ---
-<Site title="Bootstrap status" description="Current Logifos engine and runtime status: unreleased scaffolds, with rendering unavailable." page="home">
+<Site title="Logifos — deterministic math formula rendering" description="Logifos renders math formulas to deterministic SVG: a Rust engine with Ruby, TypeScript and Python runtimes, a shared conformance testsuite and a public scoreboard." page="home">
   <section class="opening" aria-labelledby="title">
-    <p class="kicker">Math formula rendering / project status</p>
-    <h1 id="title">The foundation<br />comes first.</h1>
-    <p class="introduction">Logifos is being built as a Rust math formula engine with Ruby, TypeScript, and Python runtimes.</p>
+    <p class="kicker">Math formula rendering / Rust engine and three runtimes</p>
+    <h1 id="title">Formula in.<br />Deterministic SVG out.</h1>
+    <p class="introduction">Logifos is a Rust math formula engine with Ruby, TypeScript and Python runtimes. The engine converts MathML through plurimath's shared Formula model, lays it out with the font's OpenType MATH data, and emits byte-stable SVG — or refuses with a typed error that names the stage, the code and the JSON path.</p>
     <StatusNotice />
   </section>
   <section id="status" aria-labelledby="status-title">
-    <h2 id="status-title">Current engine and runtimes</h2>
-    <p>Bootstrap preparation does not qualify a rendering runtime.</p>
+    <h2 id="status-title">Current runtimes</h2>
+    <p>The Ruby gem, the npm package and the PyPI wheel are published and ship the engine in lockstep at each release.</p>
     <dl class="runtime-list">
       {runtimes.map((runtime) => (
-        <div data-component={runtime.id} data-status="scaffold">
+        <div data-component={runtime.id} data-status={runtime.released ? "released" : "unpublished"}>
           <dt>{runtime.name}<a href={`https://github.com/logifos/${runtime.repository}`}>{runtime.package}</a></dt>
-          <dd><span class="status-label">Scaffold</span><p>No released rendering version; rendering is unavailable.</p></dd>
+          <dd>
+            {runtime.released ? (
+              <p><span class="status-label">{runtime.released}</span> <code>{runtime.install}</code> · {runtime.transport}</p>
+            ) : (
+              <p><span class="status-label">Unpublished</span> {runtime.install}</p>
+            )}
+          </dd>
         </div>
       ))}
     </dl>
     <p><a href="/status.html#runtime-matrix">Read the runtime and version matrix →</a></p>
   </section>
   <section class="next-steps" aria-labelledby="next-title">
-    <h2 id="next-title">Planned next steps</h2>
-    <p>The planned sequence starts with MathML, followed by layout and SVG. Ruby and PNG qualification precede TypeScript and Python delivery. LaTeX follows MathML; AsciiMath comes last. These are planned gates, not completed capabilities.</p>
-    <p>Ruby and TypeScript are intended to launch together after both qualify. Python follows.</p>
-    <a href="/architecture.html">Explore the planned architecture →</a>
+    <h2 id="next-title">Measured, not asserted</h2>
+    <p>A shared conformance testsuite pins the exact SVG and laid-out metrics of every document under two grading fonts, and the public scoreboard replays the reference corpora case by case: 16,550 pass, 1,604 typed refusals, zero failures. The refusals are observations — the grading faces' glyph coverage and the conversion boundary — never silent gaps.</p>
+    <p><a href="/scoreboard.html">Read the scoreboard →</a> · <a href="/architecture.html">See the architecture →</a> · <a href="/blog.html">Read the blog →</a></p>
   </section>
 </Site>

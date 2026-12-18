@@ -3,42 +3,41 @@ import Site from '../layouts/Site.astro';
 import StatusNotice from '../components/StatusNotice.astro';
 
 const pipeline = [
-  ['Syntax models', 'Parse supported MathML into structured syntax data. LaTeX and AsciiMath follow later.'],
-  ['Formula', 'Transform into the central Formula model, preserving supported presentation and style information. Unsupported input must receive an explicit refusal.'],
-  ['Layout', 'Resolve style and font information into a private box tree without reparsing source or bypassing Formula.'],
-  ['SVG', 'Emit deterministic SVG from the layout tree. Structural and visual checks are future qualification gates.'],
+  ['Conversion', 'MathML parsing is plurimath\'s: plurimath-facade converts the source into the shared Plurimath Formula model. The engine never handles math syntax.'],
+  ['Formula', 'logifos-model decodes the wire model ({class, fields}) into a typed Rust tree and encodes it back; unsupported shapes refuse with a typed wire error.'],
+  ['Layout', 'logifos-layout lowers the Formula tree to a box tree with Fontisan metrics and the OpenType MATH table: rows, scripts, fractions, radicals, stretchy delimiters, tables, stacks and enclosures.'],
+  ['SVG', 'logifos-svg emits byte-stable SVG — fixed ordering, no timestamps — and the facade returns a typed refusal naming the code, the stage and the JSON path.'],
 ];
 ---
-<Site title="Planned architecture" description="The intended Logifos rendering pipeline and delivery gates. No phase completion is claimed." page="architecture">
+<Site title="Architecture" description="How Logifos renders: the plurimath conversion boundary, the Formula wire model, the layout engine, deterministic SVG and the runtime transports." page="architecture">
   <section class="opening" aria-labelledby="title">
-    <p class="kicker">Architecture / design intent</p>
-    <h1 id="title">From syntax<br />to a shared model.</h1>
-    <p class="introduction">The intended architecture keeps formula meaning separate from layout and runtime delivery.</p>
+    <p class="kicker">Architecture / the engine and its boundary</p>
+    <h1 id="title">One conversion<br />boundary. One model.</h1>
+    <p class="introduction">The engine keeps formula meaning separate from syntax, layout and runtime delivery. Parsing and writing belong to plurimath; Logifos owns the model, the layout and the SVG.</p>
     <StatusNotice />
   </section>
   <section aria-labelledby="boundary-title">
-    <h2 id="boundary-title">One planned JSON boundary</h2>
-    <p>Every runtime is planned to enter through <code>logifos-facade</code>, with explicit operations and per-call options. All JSON decoding belongs to <code>logifos-json</code>. The target boundary returns typed failures and contains panics; the bootstrap does not implement that full contract.</p>
-    <p>Rust owns parsing, transformation, layout and SVG. The planned Ruby and Python adapters use one portable native ABI; TypeScript uses WASM. Runtime wrappers do not contain another layout engine.</p>
+    <h2 id="boundary-title">One JSON boundary</h2>
+    <p>Every runtime enters through <code>logifos-facade</code>, a versioned UTF-8 JSON boundary. Operations are explicit and options are per call; all JSON decoding belongs to <code>logifos-json</code>. The boundary never panics and returns typed errors carrying a code, a message, a JSON path and a stage.</p>
+    <p>The Rust crates are <code>logifos-model</code>, <code>logifos-json</code>, <code>logifos-layout</code>, <code>logifos-svg</code>, <code>logifos-facade</code>, <code>logifos-ffi</code> and <code>logifos-wasm</code>. Ruby and Python bind the engine through magnus and PyO3; TypeScript runs the WASM transport; the C ABI is portable across the rest.</p>
     <p><a href="/api.html#contract">Read the pinned wire contract →</a></p>
   </section>
   <section aria-labelledby="pipeline-title">
-    <h2 id="pipeline-title">Planned rendering path</h2>
+    <h2 id="pipeline-title">The rendering path</h2>
     <ol class="pipeline">
       {pipeline.map(([name, detail]) => <li><h3>{name}</h3><p>{detail}</p></li>)}
     </ol>
-    <p>A planned new syntax adds a <code>logifos-syntax-*</code> crate and its transformer. It does not change the layout or rendering core. The upstream Formula model and MathML syntax payload schemas still need authoritative pins; this site defines neither.</p>
+    <p>MathML conversion is plurimath-rs's; the LaTeX and AsciiMath syntaxes convert into the same Formula model inside plurimath. The engine adds no syntax vocabulary of its own: a new notation is a plurimath change, and the engine's stages stay the same.</p>
   </section>
   <section aria-labelledby="fonts-title">
     <h2 id="fonts-title">Fonts and output</h2>
-    <p>The planned Fontisan integration validates caller-supplied font bytes, faces and MATH data. Each call supplies hashes and an explicit fallback order; host fonts and network lookup are outside the target contract.</p>
-    <p>SVG is the planned core output, with fixed ordering and no timestamps. Byte stability requires the same engine artifact, contract pins, options, font bytes and fallback order.</p>
-    <p>PNG is planned only as Ruby-side conversion of qualified SVG through <code>svgpng</code>. The core contract refuses PNG. This scaffold provides neither SVG nor PNG rendering.</p>
+    <p>Fonts are caller-supplied on every call: each resource carries an ID, a SHA-256, padded base64 bytes and a face index, with an explicit fallback order. Fontisan validates the bytes and reads the OpenType MATH table. No font is bundled, discovered or fetched.</p>
+    <p>SVG is the core output: fixed ordering and no timestamps make it byte-stable for equal inputs (same engine artifact, options, font bytes and fallback order). PNG is not part of the core; a PNG request refuses <code>UNSUPPORTED_OUTPUT</code>.</p>
+    <p>Layout and emission grade against two pinned grading faces — Cambria Math and STIX Two Math — whose hashes are recorded in the corpus manifest.</p>
   </section>
   <section aria-labelledby="gates-title">
-    <h2 id="gates-title">Planned delivery gates</h2>
-    <p>The planned gates cover MathML and Formula preservation, font-backed layout, SVG structure and visual results, installed runtime packages, then coordinated releases. A shared conformance corpus is planned to check the same behavior across transports.</p>
-    <p>No phase completion is claimed by this site. Wrapper preparation can happen early; it does not satisfy a later rendering gate. Ruby and TypeScript launch together only after both qualify; Python follows.</p>
-    <a href="/status.html">Return to current status →</a>
+    <h2 id="gates-title">Verification</h2>
+    <p>The shared conformance testsuite (<code>logifos-testsuite</code>) pins each row's input and its exact SVG and laid-out metrics per grading font; its verifier re-emits every case and compares byte for byte. The reference scoreboard replays the upstream corpora case by case with typed refusals, and the registries carry the same lockstep engine revision in every runtime release.</p>
+    <p><a href="/scoreboard.html">Read the scoreboard →</a> · <a href="/configuration.html">Explore the configuration surface →</a></p>
   </section>
 </Site>
