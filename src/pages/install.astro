@@ -20,7 +20,7 @@ import runtimes from '../data/runtimes.json';
         <p><a href={`https://github.com/logifos/${runtime.repository}`}>Read the {runtime.name} README</a> for the API and the request envelope.</p>
       </div>
     ))}
-    <p>Every render takes the caller's font resources (OpenType MATH faces) explicitly: the engine bundles no font and looks up no host font. Python wheels are published without an sdist; the TypeScript package carries no WASM bytes and takes an externally built, receipt-pinned artifact.</p>
+    <p>Every render takes the caller's font resources (OpenType MATH faces) explicitly: the engine bundles no font and looks up no host font. Python wheels are published without an sdist; the TypeScript package ships the verified, receipt-pinned WASM artifact.</p>
   </section>
   <section id="source" aria-labelledby="source-title">
     <h2 id="source-title">Source checkouts</h2>

@@ -23,7 +23,7 @@ import runtimes from '../data/runtimes.json';
   <section id="callers" aria-labelledby="callers-title">
     <h2 id="callers-title">Calling the runtimes</h2>
     <p>Supply font bytes, hashes, face indices and an explicit fallback order on each render. Handle typed refusals (code, path, stage) without accepting partial output; keep native allocations with the library context that created them.</p>
-    <p>Ruby and Python bind the engine directly through their extension tiers (a portable C ABI cdylib is the fallback tier); TypeScript runs the WASM transport over an externally built, receipt-pinned artifact. Sending PNG output to the core refuses <code>UNSUPPORTED_OUTPUT</code>.</p>
+    <p>Ruby and Python bind the engine directly through their extension tiers (a portable C ABI cdylib is the fallback tier); TypeScript runs the WASM transport over the bundled verified, receipt-pinned artifact. Sending PNG output to the core refuses <code>UNSUPPORTED_OUTPUT</code>.</p>
     <p><a href="/status.html">Check current runtime status →</a></p>
   </section>
 </Site>
