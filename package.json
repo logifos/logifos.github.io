@@ -25,5 +25,8 @@
     "marked": "^18.4.1",
     "newsmlg2": "^0.2.1",
     "parse5": "8.1.1"
+  },
+  "dependencies": {
+    "logifos": "0.1.31"
   }
 }
