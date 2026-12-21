@@ -18,8 +18,8 @@ const pipeline = [
   </section>
   <section aria-labelledby="boundary-title">
     <h2 id="boundary-title">One JSON boundary</h2>
-    <p>Every runtime enters through <code>logifos-facade</code>, a versioned UTF-8 JSON boundary. Operations are explicit and options are per call; all JSON decoding belongs to <code>logifos-json</code>. The boundary never panics and returns typed errors carrying a code, a message, a JSON path and a stage.</p>
-    <p>The Rust crates are <code>logifos-model</code>, <code>logifos-json</code>, <code>logifos-layout</code>, <code>logifos-svg</code>, <code>logifos-facade</code>, <code>logifos-ffi</code> and <code>logifos-wasm</code>. Ruby and Python bind the engine through magnus and PyO3; TypeScript runs the WASM transport; the C ABI is portable across the rest.</p>
+    <p>Every runtime enters through <code>logifos</code>, a versioned UTF-8 JSON boundary. Operations are explicit and options are per call; all JSON decoding belongs to <code>logifos-json</code>. The boundary never panics and returns typed errors carrying a code, a message, a JSON path and a stage.</p>
+    <p>The Rust crates are <code>logifos-model</code>, <code>logifos-json</code>, <code>logifos-layout</code>, <code>logifos-svg</code>, <code>logifos</code>, <code>logifos-ffi</code> and <code>logifos-wasm</code>. Ruby and Python bind the engine through magnus and PyO3; TypeScript runs the WASM transport; the C ABI is portable across the rest.</p>
     <p><a href="/api.html#contract">Read the pinned wire contract →</a></p>
   </section>
   <section aria-labelledby="pipeline-title">
