@@ -2,12 +2,12 @@
   {
     "id": "rust",
     "name": "Rust",
-    "package": "logifos-*",
+    "package": "logifos",
     "repository": "logifos-rs",
     "released": null,
-    "install": "engine workspace (unpublished crates)",
+    "install": "crates: logifos (crates.io first release pending)",
     "development": "Rust 1.95 (workspace MSRV).",
-    "transport": "Rust facade (logifos-facade) through the shared JSON boundary",
+    "transport": "Rust facade (logifos) through the shared JSON boundary",
     "output": "SVG"
   },
   {

@@ -1,0 +1,82 @@
+---
+import Site from '../layouts/Site.astro';
+import StatusNotice from '../components/StatusNotice.astro';
+import ContractLinks from '../components/ContractLinks.astro';
+
+const mathmlRows = [
+  { corpus: 'jeuclid', shared: 1, logifos: '370 / 370 µs', mathjax: '179 / 179 µs', mean: '2.07', median: '2.07', refusedLogifos: '3', refusedMathjax: '3' },
+  { corpus: 'lasem', shared: 374, logifos: '760 / 332 µs', mathjax: '494 / 291 µs', mean: '1.54', median: '1.14', refusedLogifos: '21', refusedMathjax: '38' },
+  { corpus: 'mathjax-test', shared: 2068, logifos: '240 / 95 µs', mathjax: '191 / 116 µs', mean: '1.26', median: '0.82', refusedLogifos: '96', refusedMathjax: '154' },
+  { corpus: 'plurimath-testsuite', shared: 1748, logifos: '226 / 163 µs', mathjax: '187 / 139 µs', mean: '1.21', median: '1.17', refusedLogifos: '114', refusedMathjax: '322' },
+  { corpus: 'webkit-mathml', shared: 2786, logifos: '94 / 50 µs', mathjax: '85 / 46 µs', mean: '1.10', median: '1.09', refusedLogifos: '348', refusedMathjax: '1099' },
+];
+const latexRows = [
+  { engine: 'KaTeX 0.19.1 (LaTeX typesetting in Node)', rendered: '121 of 128', mean: '132.7 µs', median: '92.0 µs' },
+  { engine: 'logifos: plurimath LaTeX conversion + native stages, font loaded once', rendered: '125 of 128', mean: '124 ms', median: '100 ms' },
+];
+---
+<Site title="Benchmarks" description="Head-to-head render timing of Logifos against MathJax on the MathML corpora and against KaTeX on the LaTeX corpus, with refusals published beside the timings." page="benchmarks">
+  <section class="opening" aria-labelledby="title">
+    <p class="kicker">Benchmarks / head-to-head timing</p>
+    <h1 id="title">Measured beside<br />MathJax and KaTeX.</h1>
+    <p class="introduction">Dated receipts measure Logifos against MathJax on the MathML corpora and against KaTeX on the LaTeX corpus over the same documents, min-of-N per document after one full render proved consumption. Losses are published with the same prominence as wins.</p>
+    <StatusNotice />
+  </section>
+  <section id="mathml" aria-labelledby="mathml-title">
+    <h2 id="mathml-title">Render timing, MathML corpora (2026-12-20)</h2>
+    <p>Min-of-15, mean / median µs per document on the shared set (the cases every engine rendered), with the font loaded once beforehand. The run shared a loaded host (load average about 40 to 120 on 10 cores) after the conversion boundary (rs#211) and the face cache (rs#153): every engine's absolute times run above the 2026-12-07 receipt's, so read the ratios, not the absolutes.</p>
+    <div class="table-scroll" role="region" aria-label="MathML corpus timing" tabindex="0">
+      <table>
+        <caption>MathML corpora, shared-set timing (2026-12-20, darwin arm64)</caption>
+        <thead><tr><th scope="col">Corpus</th><th scope="col">Shared</th><th scope="col">logifos native</th><th scope="col">MathJax</th><th scope="col">logifos / MathJax, mean</th><th scope="col">logifos / MathJax, median</th><th scope="col">Refused: logifos, MathJax</th></tr></thead>
+        <tbody>
+          {mathmlRows.map((row) => (
+            <tr data-corpus={row.corpus}>
+              <th scope="row">{row.corpus}</th>
+              <td>{row.shared.toLocaleString('en-US')}</td>
+              <td>{row.logifos}</td>
+              <td>{row.mathjax}</td>
+              <td>{row.mean}</td>
+              <td>{row.median}</td>
+              <td>{row.refusedLogifos}, {row.refusedMathjax}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>With the font kept loaded, logifos's median is below MathJax's on mathjax-test (0.82 of it) and above on plurimath-testsuite (1.17), lasem (1.14) and webkit-mathml (1.09), and 2.07 on JEuclid's single shared document; its mean is above MathJax's on every corpus (1.10 to 1.54, 2.07 on JEuclid). logifos's slowest shared documents are slower, which is where the native render's tail lives. The 2026-12-07 receipt on a quieter host had logifos below MathJax's median on every shared corpus (0.70 to 0.89): part of the shift is the larger shared set and part the loaded host.</p>
+    <p>The native stages refused no case after the boundary rendered it (0, from 111 at 2026-12-07). Through the facade (a parse request plus a render request, the font decoded and hashed per request), each document costs 13.1 to 18.8 ms (shared means, on the loaded host).</p>
+  </section>
+  <section id="latex" aria-labelledby="latex-title">
+    <h2 id="latex-title">The LaTeX corpus (2026-12-20)</h2>
+    <p>KaTeX typesets its own corpus's 128 LaTeX strings; logifos converts the same strings through plurimath's facade and renders them through the native stages with the font loaded once, the end-to-end path the corpus's LaTeX kind grades.</p>
+    <div class="table-scroll" role="region" aria-label="LaTeX corpus timing" tabindex="0">
+      <table>
+        <caption>LaTeX corpus, per document (2026-12-20; shared set 118 documents)</caption>
+        <thead><tr><th scope="col">Engine</th><th scope="col">Rendered</th><th scope="col">Mean</th><th scope="col">Median</th></tr></thead>
+        <tbody>
+          {latexRows.map((row) => (
+            <tr>
+              <th scope="row">{row.engine}</th>
+              <td>{row.rendered}</td>
+              <td>{row.mean}</td>
+              <td>{row.median}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>The conversion is the cost, not the engine: <code>x + 1</code> renders through the native stages in 64 µs but converts in 75 ms. latexmath-rs 0.1.1's <code>Parser::parse_legacy_with_decimal</code> ignores the parser it was called on and builds a fresh <code>Parser</code> inside its big-stack worker on every parse, re-reading its 7.7 MB grammar artifact and verifying its checksum each call instead of reusing the loaded grammar. The 125 of 128 rendered refusals are two source parse errors and the Unicode case's missing glyph.</p>
+  </section>
+  <section id="method" aria-labelledby="method-title">
+    <h2 id="method-title">How the receipts are produced</h2>
+    <ul>
+      <li><strong>Shared corpus.</strong> Every engine renders byte-identical documents: the reference corpora's MathML cases, each file's hash checked against its manifest. KaTeX typesets LaTeX, so it runs on its own corpus's strings; logifos reads LaTeX through plurimath's conversion boundary.</li>
+      <li><strong>Full-consumption proof before timing.</strong> A document is timed only after one full render succeeded; a refusal is counted and published, never dropped from the denominator.</li>
+      <li><strong>min-of-N per document.</strong> N = 15 for the native and MathJax timings, N = 3 for the facade timings, because each facade request pays the font.</li>
+      <li><strong>Receipts are dated and immutable.</strong> New hardware or engine versions produce new receipts; old ones are never overwritten.</li>
+    </ul>
+    <p>The harness, its pins and every dated receipt live in <a href="https://github.com/logifos/logifos-rs/tree/main/benchmarks/sota">benchmarks/sota</a>; the full tables and methodology are in <a href="https://github.com/logifos/logifos-rs/blob/main/docs/BENCHMARKS.md">docs/BENCHMARKS.md</a>. <a href="https://github.com/logifos/logifos-rs/blob/main/benchmarks/sota/results/2026-12-20-render.md">The 2026-12-20 receipt →</a></p>
+  </section>
+  <ContractLinks />
+</Site>
