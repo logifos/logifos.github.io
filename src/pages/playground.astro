@@ -44,6 +44,7 @@ import StatusNotice from '../components/StatusNotice.astro';
               <option value="none">none</option>
               <option value="mathml">MathML</option>
               <option value="latex" selected>LaTeX</option>
+              <option value="speech">Speech</option>
             </select>
           </label>
           <label class="playground-check"><input id="playground-iso" type="checkbox" /> ISO 80000 spacing</label>
@@ -64,7 +65,7 @@ import StatusNotice from '../components/StatusNotice.astro';
   <section id="how" aria-labelledby="how-title">
     <h2 id="how-title">What this page does</h2>
     <ul>
-      <li>It loads the npm package's browser entry (<code>logifos/browser</code>, 0.1.31) and verifies the receipt-pinned WASM artifact from jsDelivr before executing it.</li>
+      <li>It loads the npm package's browser entry (<code>logifos/browser</code>, 0.1.32) and verifies the receipt-pinned WASM artifact from jsDelivr before executing it.</li>
       <li>The font is STIX Two Math (OFL) from the pinned google/fonts revision, checked by SHA-256.</li>
       <li>Each render is one <code>renderMathml</code> call — <code>parse</code> then <code>render</code> over the same wire boundary the Ruby, Python and TypeScript runtimes use — with the wire's own options: <code>display</code>, <code>font_size_px</code>, <code>color</code>, <code>design.alt_text</code> and <code>design.spacing.profile</code>.</li>
       <li>A refusal shows its typed code, stage and JSON path.</li>
@@ -78,7 +79,7 @@ import StatusNotice from '../components/StatusNotice.astro';
 
   // The pinned artifact (the npm package carries the same version) and the
   // pinned STIX Two Math TTF from google/fonts (corpus/fonts.json revision).
-  const ARTIFACT_URL = 'https://cdn.jsdelivr.net/npm/logifos@0.1.31/vendor/logifos-wasm/';
+  const ARTIFACT_URL = 'https://cdn.jsdelivr.net/npm/logifos@0.1.32/vendor/logifos-wasm/';
   const FONT_URL = 'https://raw.githubusercontent.com/google/fonts/823468bd7825152bce2b8fd2cf740432ad2fce8d/ofl/stixtwomath/STIXTwoMath-Regular.ttf';
   const FONT_SHA256 = '562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de';
 

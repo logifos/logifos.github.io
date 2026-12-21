@@ -22,12 +22,13 @@ const negotiation = JSON.stringify({ schema_version: contract.schema_version, ab
         <thead><tr><th scope="col">Operation</th><th scope="col">Request</th><th scope="col">Result</th></tr></thead>
         <tbody>
           <tr><th scope="row"><code>negotiate</code></th><td>Versions and operation; optional per-call options.</td><td>Capabilities, the implemented operation and output lists, the pinned <code>formula_contract</code> and the effective limits.</td></tr>
-          <tr><th scope="row"><code>parse</code></th><td><code>format: "mathml"</code> and source text.</td><td>The Formula wire model (<code>&#123;class, fields&#125;</code>), converted through plurimath's facade, and the <code>formula_contract</code> identity it was encoded against.</td></tr>
-          <tr><th scope="row"><code>render</code></th><td>The Formula value, its contract identity, <code>output: "svg"</code> and caller fonts in <code>options</code>.</td><td>The SVG document. A <code>png</code> output or a contract mismatch refuses typed.</td></tr>
+          <tr><th scope="row"><code>parse</code></th><td><code>format: "mathml"</code> or <code>"latex"</code>, and source text.</td><td>The Formula wire model (<code>&#123;class, fields&#125;</code>), converted through plurimath's facade, and the <code>formula_contract</code> identity it was encoded against.</td></tr>
+          <tr><th scope="row"><code>render</code></th><td>The Formula value, its contract identity, <code>output: "svg"</code> and caller fonts in <code>options</code>.</td><td>The SVG document. A <code>png</code> output or a contract mismatch refuses typed. With <code>design.alt_text</code> the root carries <code>role="img"</code> and <code>aria-label</code> beside the <code>&lt;desc&gt;</code>.</td></tr>
+          <tr><th scope="row"><code>batch</code></th><td><code>items</code>: a list of <code>parse</code> and <code>render</code> envelopes, sharing one <code>options</code> block (fonts decoded and hashed once).</td><td>One outcome per item, in request order: <code>&#123;ok: true, result&#125;</code> or <code>&#123;ok: false, error&#125;</code>. A refused item never stops the rest.</td></tr>
         </tbody>
       </table>
     </div>
-    <p><code>transform</code> is recognized as an operation name and refuses <code>NOT_IMPLEMENTED</code>: syntax conversion moved to plurimath's conversion boundary, and the facade does not implement it. <code>negotiate</code>'s <code>implemented_operations</code> lists exactly <code>negotiate</code>, <code>parse</code> and <code>render</code>.</p>
+    <p><code>transform</code> is recognized as an operation name and refuses <code>NOT_IMPLEMENTED</code>: syntax conversion moved to plurimath's conversion boundary, and the facade does not implement it. <code>negotiate</code>'s <code>implemented_operations</code> lists exactly <code>negotiate</code>, <code>parse</code>, <code>render</code> and <code>batch</code>.</p>
     <h3>Negotiation request</h3>
     <pre data-wire-example="negotiate"><code>{negotiation}</code></pre>
   </section>
