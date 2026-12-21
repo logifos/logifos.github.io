@@ -1,0 +1,239 @@
+---
+import Site from '../layouts/Site.astro';
+import StatusNotice from '../components/StatusNotice.astro';
+---
+<Site title="Playground" description="Try the Logifos math formula engine in the browser: MathML source in, deterministic SVG out, with the render options and typed refusals." page="playground">
+  <section class="opening" aria-labelledby="title">
+    <p class="kicker">Playground / the engine in this page</p>
+    <h1 id="title">MathML in.<br />SVG out.</h1>
+    <p class="introduction">This page runs the Logifos engine as its receipt-pinned WebAssembly artifact: the browser verifies the artifact before executing it, renders the MathML source you type with a caller-supplied font, and shows the typed refusal when it cannot.</p>
+    <StatusNotice />
+  </section>
+  <section id="playground" aria-labelledby="playground-title">
+    <h2 id="playground-title">Try a formula</h2>
+    <p id="playground-status" role="status" aria-live="polite">Loading the engine artifact and the font…</p>
+    <div class="playground-grid">
+      <div class="playground-input">
+        <label for="playground-source">MathML source</label>
+        <textarea id="playground-source" rows="10" spellcheck="false" autocomplete="off"></textarea>
+        <div class="playground-controls">
+          <label for="playground-preset">Preset
+            <select id="playground-preset">
+              <option value="quadratic">Quadratic formula</option>
+              <option value="sum">Finite sum</option>
+              <option value="matrix">Matrix</option>
+              <option value="integral">Integral</option>
+              <option value="cases">Cases</option>
+              <option value="simple">Simple row</option>
+            </select>
+          </label>
+          <label for="playground-display">Display
+            <select id="playground-display">
+              <option value="block" selected>block</option>
+              <option value="inline">inline</option>
+            </select>
+          </label>
+          <label for="playground-size">Font size (px)
+            <input id="playground-size" type="number" min="8" max="96" step="1" value="24" />
+          </label>
+          <label for="playground-color">Color
+            <input id="playground-color" type="text" value="#20354b" pattern="#[0-9a-fA-F]{6}" size="8" />
+          </label>
+          <label for="playground-alt">Alt text
+            <select id="playground-alt">
+              <option value="none">none</option>
+              <option value="mathml">MathML</option>
+              <option value="latex" selected>LaTeX</option>
+            </select>
+          </label>
+          <label class="playground-check"><input id="playground-iso" type="checkbox" /> ISO 80000 spacing</label>
+          <button id="playground-render" type="button" disabled>Render</button>
+        </div>
+      </div>
+      <div class="playground-result">
+        <h3>Rendered SVG</h3>
+        <div id="playground-output" class="playground-output"></div>
+        <p id="playground-error" class="playground-error" hidden></p>
+        <div class="playground-actions">
+          <button id="playground-copy-svg" type="button" disabled>Copy SVG</button>
+          <button id="playground-copy-source" type="button">Copy MathML</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="how" aria-labelledby="how-title">
+    <h2 id="how-title">What this page does</h2>
+    <ul>
+      <li>It loads the npm package's browser entry (<code>logifos/browser</code>, 0.1.31) and verifies the receipt-pinned WASM artifact from jsDelivr before executing it.</li>
+      <li>The font is STIX Two Math (OFL) from the pinned google/fonts revision, checked by SHA-256.</li>
+      <li>Each render is one <code>renderMathml</code> call — <code>parse</code> then <code>render</code> over the same wire boundary the Ruby, Python and TypeScript runtimes use — with the wire's own options: <code>display</code>, <code>font_size_px</code>, <code>color</code>, <code>design.alt_text</code> and <code>design.spacing.profile</code>.</li>
+      <li>A refusal shows its typed code, stage and JSON path.</li>
+    </ul>
+    <p><a href="/api.html#operations">The wire contract →</a> · <a href="/configuration.html">The design surface →</a></p>
+  </section>
+</Site>
+
+<script>
+  import { initialize, LogifosError } from 'logifos/browser';
+
+  // The pinned artifact (the npm package carries the same version) and the
+  // pinned STIX Two Math TTF from google/fonts (corpus/fonts.json revision).
+  const ARTIFACT_URL = 'https://cdn.jsdelivr.net/npm/logifos@0.1.31/vendor/logifos-wasm/';
+  const FONT_URL = 'https://raw.githubusercontent.com/google/fonts/823468bd7825152bce2b8fd2cf740432ad2fce8d/ofl/stixtwomath/STIXTwoMath-Regular.ttf';
+  const FONT_SHA256 = '562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de';
+
+  const presets = {
+    quadratic: `<math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>x</mi><mo>=</mo>
+  <mfrac>
+    <mrow><mo>-</mo><mi>b</mi><mo>±</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>-</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></msqrt></mrow>
+    <mrow><mn>2</mn><mi>a</mi></mrow>
+  </mfrac>
+</math>`,
+    sum: `<math xmlns="http://www.w3.org/1998/Math/MathML">
+  <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+  <msup><mi>k</mi><mn>2</mn></msup>
+  <mo>=</mo>
+  <mfrac>
+    <mrow><mi>n</mi><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>(</mo><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow>
+    <mn>6</mn>
+  </mfrac>
+</math>`,
+    matrix: `<math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mrow>
+    <mo>(</mo>
+    <mtable>
+      <mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>
+      <mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>
+    </mtable>
+    <mo>)</mo>
+  </mrow>
+</math>`,
+    integral: `<math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mrow>
+    <msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup>
+    <msup><mi>e</mi><mrow><mo>-</mo><mi>x</mi></mrow></msup>
+    <mi>d</mi><mi>x</mi><mo>=</mo><mn>1</mn>
+  </mrow>
+</math>`,
+    cases: `<math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mrow>
+    <mo>{</mo>
+    <mtable columnalign="left">
+      <mtr><mtd><mi>x</mi></mtd><mtd><mtext>if </mtext><mi>x</mi><mo>≥</mo><mn>0</mn></mtd></mtr>
+      <mtr><mtd><mo>-</mo><mi>x</mi></mtd><mtd><mtext>otherwise</mtext></mtd></mtr>
+    </mtable>
+  </mrow>
+</math>`,
+    simple: '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>+</mo><mn>1</mn></math>',
+  };
+
+  const byId = (id) => document.getElementById(id);
+  const source = byId('playground-source');
+  const preset = byId('playground-preset');
+  const display = byId('playground-display');
+  const size = byId('playground-size');
+  const color = byId('playground-color');
+  const altText = byId('playground-alt');
+  const iso = byId('playground-iso');
+  const renderButton = byId('playground-render');
+  const output = byId('playground-output');
+  const errorBox = byId('playground-error');
+  const status = byId('playground-status');
+  const copySvg = byId('playground-copy-svg');
+  const copySource = byId('playground-copy-source');
+
+  let runtime = null;
+  let fontBytes = null;
+  let booted = false;
+  let lastSvg = '';
+
+  source.value = presets[preset.value];
+
+  function showError(message) {
+    output.replaceChildren();
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+  }
+
+  async function render() {
+    if (!booted) return;
+    const options = {
+      fonts: [{ id: 'stix-two-math', bytes: fontBytes, sha256: FONT_SHA256, face_index: 0 }],
+      fallback_order: ['stix-two-math'],
+      display: display.value,
+      font_size_px: Number(size.value),
+      color: color.value,
+    };
+    const design = { version: 1, alt_text: altText.value };
+    if (iso.checked) design.spacing = { profile: 'iso-80000' };
+    options.design = design;
+    errorBox.hidden = true;
+    try {
+      const started = performance.now();
+      const result = await runtime.renderMathml(source.value, options);
+      const elapsed = Math.round(performance.now() - started);
+      lastSvg = result.svg;
+      copySvg.disabled = false;
+      output.innerHTML = result.svg;
+      status.textContent = `Rendered ${result.svg.length.toLocaleString('en-US')} bytes of SVG in ${elapsed} ms.`;
+    } catch (error) {
+      lastSvg = '';
+      copySvg.disabled = true;
+      if (error instanceof LogifosError) {
+        showError(`Refused: ${error.code} at ${error.stage} (${error.path}): ${error.message}`);
+        status.textContent = 'The engine refused this request.';
+      } else {
+        showError(String(error && error.message ? error.message : error));
+        status.textContent = 'The request failed.';
+      }
+    }
+  }
+
+  async function boot() {
+    try {
+      const [engine, response] = await Promise.all([
+        initialize({ artifactUrl: ARTIFACT_URL }),
+        fetch(FONT_URL),
+      ]);
+      if (!response.ok) throw new Error(`font fetch failed: HTTP ${response.status}`);
+      fontBytes = new Uint8Array(await response.arrayBuffer());
+      runtime = engine;
+      booted = true;
+      renderButton.disabled = false;
+      await render();
+    } catch (error) {
+      status.textContent = 'The engine could not start in this browser.';
+      showError(String(error && error.message ? error.message : error));
+    }
+  }
+
+  preset.addEventListener('change', () => {
+    source.value = presets[preset.value];
+    void render();
+  });
+  renderButton.addEventListener('click', () => void render());
+  source.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      void render();
+    }
+  });
+  for (const control of [display, size, color, altText, iso]) {
+    control.addEventListener('change', () => void render());
+  }
+  copySvg.addEventListener('click', () => {
+    navigator.clipboard.writeText(lastSvg).then(
+      () => { status.textContent = 'Copied the SVG to the clipboard.'; },
+      (error) => showError(String(error && error.message ? error.message : error)),
+    );
+  });
+  copySource.addEventListener('click', () => {
+    navigator.clipboard.writeText(source.value).then(
+      () => { status.textContent = 'Copied the MathML source to the clipboard.'; },
+      (error) => showError(String(error && error.message ? error.message : error)),
+    );
+  });
+
+  void boot();
+</script>
