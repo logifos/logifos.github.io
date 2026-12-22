@@ -37,7 +37,7 @@
     "name": "Python",
     "package": "logifos",
     "repository": "logifos-python",
-    "released": "0.1.32",
+    "released": "0.1.33",
     "install": "pip install logifos",
     "development": "Python 3.9 or later.",
     "transport": "PyO3 extension built with maturin, with a ctypes tier for an external logifos_ffi cdylib",
