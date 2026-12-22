@@ -12,7 +12,7 @@ import runtimes from '../data/runtimes.json';
   </section>
   <section id="status" aria-labelledby="status-title">
     <h2 id="status-title">Current runtimes</h2>
-    <p>The Ruby gem, the npm package and the PyPI wheel are published and ship the engine in lockstep at each release. The Rust crates are prepared for crates.io under the bare name <code>logifos</code>; their first release is pending the fontisan crates.io release and the trusted-publisher registration.</p>
+    <p>The Ruby gem, the npm package and the PyPI wheel are published and ship the engine in lockstep at each release. The Rust crates are published on crates.io under the bare name <code>logifos</code> at 0.1.1 (<code>cargo add logifos</code>).</p>
     <dl class="runtime-list">
       {runtimes.map((runtime) => (
         <div data-component={runtime.id} data-status={runtime.released ? "released" : "unpublished"}>

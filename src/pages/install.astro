@@ -7,7 +7,7 @@ import runtimes from '../data/runtimes.json';
   <section class="opening" aria-labelledby="title">
     <p class="kicker">Install / registry packages and source</p>
     <h1 id="title">Install the<br />runtime you use.</h1>
-    <p class="introduction">Ruby, TypeScript and Python packages are published; the Rust crates are prepared for crates.io under the bare name <code>logifos</code>, and the workspace is used from source until their first release.</p>
+    <p class="introduction">Ruby, TypeScript, Python and Rust packages are published; the Rust crates are on crates.io under the bare name <code>logifos</code> at 0.1.1.</p>
     <StatusNotice />
   </section>
   <section id="runtimes" aria-labelledby="runtimes-title">
@@ -21,11 +21,11 @@ import runtimes from '../data/runtimes.json';
       </div>
     ))}
     <p>Every render takes the caller's font resources (OpenType MATH faces) explicitly: the engine bundles no font and looks up no host font. Python wheels are published without an sdist; the TypeScript package ships the verified, receipt-pinned WASM artifact.</p>
-    <p>The Rust crates <code>logifos</code> (the facade under the bare name), <code>logifos-model</code>, <code>logifos-layout</code>, <code>logifos-svg</code> and <code>logifos-json</code> are crates.io crates released through crates.io trusted publishing; their first release is pending the fontisan crates.io release and the trusted-publisher registration.</p>
+    <p>The Rust crates <code>logifos</code> (the facade under the bare name), <code>logifos-model</code>, <code>logifos-layout</code>, <code>logifos-svg</code> and <code>logifos-json</code> are published on crates.io at 0.1.1 through crates.io trusted publishing; <code>cargo add logifos</code> installs the facade.</p>
   </section>
   <section id="source" aria-labelledby="source-title">
     <h2 id="source-title">Source checkouts</h2>
-    <p>The Rust crates are being opened for crates.io. Until their first release, clone the repositories and follow each README for its local development setup:</p>
+    <p>Clone the repositories and follow each README for its local development setup:</p>
     <pre><code>{`git clone https://github.com/logifos/logifos-rs.git
 git clone https://github.com/logifos/logifos-ruby.git
 git clone https://github.com/logifos/logifos-ts.git

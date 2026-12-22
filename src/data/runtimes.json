@@ -4,8 +4,8 @@
     "name": "Rust",
     "package": "logifos",
     "repository": "logifos-rs",
-    "released": null,
-    "install": "crates: logifos (crates.io first release pending)",
+    "released": "0.1.1",
+    "install": "cargo add logifos",
     "development": "Rust 1.95 (workspace MSRV).",
     "transport": "Rust facade (logifos) through the shared JSON boundary",
     "output": "SVG"

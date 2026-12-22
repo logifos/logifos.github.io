@@ -62,7 +62,7 @@ for (const filename of ['index.html', 'status.html']) {
     assert.ok(['released', 'unpublished'].includes(status), `${filename}: unexpected runtime status ${status}`);
     assert.match(visible(node), status === 'released' ? /0\.1\.\d+/ : /Unpublished/);
   }
-  assert.equal(components.filter((node) => attributes(node)['data-status'] === 'released').length, 3);
+  assert.equal(components.filter((node) => attributes(node)['data-status'] === 'released').length, 4);
 }
 assert.match(visible({ childNodes: pages.get('architecture.html').nodes.filter((node) => node.tagName === 'main') }), /plurimath/);
 for (const [filename, marker] of [
@@ -75,6 +75,7 @@ const installText = visible({ childNodes: pages.get('install.html').nodes });
 assert.match(installText, /gem install logifos/);
 assert.match(installText, /npm install logifos/);
 assert.match(installText, /pip install logifos/);
+assert.match(installText, /cargo add logifos/);
 assert.match(installText, /npm ci/);
 assert.match(installText, /npm run check:contracts/);
 const matrix = pages.get('status.html').nodes.find((node) => node.tagName === 'table');
