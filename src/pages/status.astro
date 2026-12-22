@@ -11,7 +11,7 @@ const format = (value: number) => value.toLocaleString('en-US');
   <section class="opening" aria-labelledby="title">
     <p class="kicker">Status / runtimes and versions</p>
     <h1 id="title">Released.<br />In lockstep.</h1>
-    <p class="introduction">The Ruby gem, the npm package and the PyPI wheel are published from the same engine revision at each release train.</p>
+    <p class="introduction">The Ruby gem, the npm package and the PyPI wheel are published from the same engine revision at each release train; the Rust crates are published on crates.io at 0.1.1.</p>
     <StatusNotice />
   </section>
   <section id="runtime-matrix" aria-labelledby="matrix-title">
@@ -34,7 +34,7 @@ const format = (value: number) => value.toLocaleString('en-US');
       </table>
     </div>
     <p>Development requirements: {runtimes.map((runtime) => `${runtime.name} — ${runtime.development}`).join(' ')}</p>
-    <p>Every render takes caller-supplied OpenType MATH fonts; the engine bundles no font and consults no host font. The Rust crates for crates.io are <code>logifos</code> (the bare-name facade), <code>logifos-model</code>, <code>logifos-layout</code>, <code>logifos-svg</code> and <code>logifos-json</code>, released through crates.io trusted publishing; the first release is pending the fontisan crates.io release (fontist/fontisan-rs#25) and the trusted-publisher registration, so the workspace is used from source until then.</p>
+    <p>Every render takes caller-supplied OpenType MATH fonts; the engine bundles no font and consults no host font. The Rust crates <code>logifos</code> (the bare-name facade), <code>logifos-model</code>, <code>logifos-layout</code>, <code>logifos-svg</code> and <code>logifos-json</code> are published on crates.io at 0.1.1 through crates.io trusted publishing.</p>
     <p>The engine renders SVG. A <code>png</code> output request refuses <code>UNSUPPORTED_OUTPUT</code> at the facade.</p>
   </section>
   <section id="coverage" aria-labelledby="coverage-title">
