@@ -36,7 +36,7 @@
     "id": "python",
     "name": "Python",
     "package": "logifos",
-    "repository": "logifos-python",
+    "repository": "logifos-py",
     "released": "0.1.33",
     "install": "pip install logifos",
     "development": "Python 3.9 or later.",
