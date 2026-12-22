@@ -26,7 +26,7 @@
     "name": "TypeScript",
     "package": "logifos",
     "repository": "logifos-ts",
-    "released": "0.1.32",
+    "released": "0.1.33",
     "install": "npm install logifos",
     "development": "Node.js 22 or later.",
     "transport": "WASM transport over the bundled verified, receipt-pinned artifact (Node and browser entries)",
