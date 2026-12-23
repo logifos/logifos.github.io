@@ -27,6 +27,6 @@
     "parse5": "8.1.1"
   },
   "dependencies": {
-    "logifos": "0.1.33"
+    "logifos": "0.1.34"
   }
 }
