@@ -8,8 +8,9 @@ description: "The Logifos math formula engine 0.1.34 reaches npm and PyPI on eng
 ---
 
 Logifos 0.1.34 reaches npm and PyPI on engine revision `26817cd2`, and
-RubyGems publishes 0.1.35 on the same revision with the Ruby `batch` and
-`render_many` helpers and the Ractor context architecture.
+RubyGems publishes 0.1.36 on the same revision with the Ruby `batch` and
+`render_many` helpers, the Ractor context architecture, and the
+`Logifos::Context` enclosure.
 
 - **`batch` and `render_many` in Python** (logifos-py#53). `logifos.batch`
   runs `parse` and `render` items under one options block and returns a
@@ -32,6 +33,12 @@ RubyGems publishes 0.1.35 on the same revision with the Ruby `batch` and
   `Logifos::RactorSupport` keeps context state in a per-Ractor store, and the
   loaded extension is global read-only state resolved on the main Ractor at
   require time.
+- **`Logifos::Context` in Ruby** (logifos-ruby#102, in 0.1.36).
+  `Logifos::Context` owns the operating state of a runtime — the engine handle
+  and the options it was built with — frozen and complete on its own, so it
+  can be created inside any Ractor. `Logifos.context` keeps one default per
+  Ractor, the module-level API delegates to it and accepts an explicit
+  `context:`, and nothing crosses a Ractor boundary.
 - **Refusals reach every runtime.** `UNSUPPORTED_ALT_TEXT` maps to a typed
   error in the TypeScript (ts#52) and Python (py#52) runtimes.
 
