@@ -3,7 +3,7 @@ import Site from '../layouts/Site.astro';
 import StatusNotice from '../components/StatusNotice.astro';
 import runtimes from '../data/runtimes.json';
 ---
-<Site title="Install" description="Install Logifos from RubyGems, npm or PyPI, or work from a source checkout. Fonts are supplied by the caller on every call." page="install">
+<Site title="Install" description="Install Logifos from RubyGems, npm, PyPI or crates.io, or work from a source checkout. Fonts are supplied by the caller on every call." page="install">
   <section class="opening" aria-labelledby="title">
     <p class="kicker">Install / registry packages and source</p>
     <h1 id="title">Install the<br />runtime you use.</h1>
@@ -22,6 +22,7 @@ import runtimes from '../data/runtimes.json';
     ))}
     <p>Every render takes the caller's font resources (OpenType MATH faces) explicitly: the engine bundles no font and looks up no host font. Python wheels are published without an sdist; the TypeScript package ships the verified, receipt-pinned WASM artifact.</p>
     <p>The Rust crates <code>logifos</code> (the facade under the bare name), <code>logifos-model</code>, <code>logifos-layout</code>, <code>logifos-svg</code> and <code>logifos-json</code> are published on crates.io at 0.1.1 through crates.io trusted publishing; <code>cargo add logifos</code> installs the facade.</p>
+    <p>API references: <a href="https://docs.rs/logifos">docs.rs/logifos</a>, <a href="https://docs.rs/logifos-model">logifos-model</a>, <a href="https://docs.rs/logifos-layout">logifos-layout</a>, <a href="https://docs.rs/logifos-svg">logifos-svg</a> and <a href="https://docs.rs/logifos-json">logifos-json</a>.</p>
   </section>
   <section id="source" aria-labelledby="source-title">
     <h2 id="source-title">Source checkouts</h2>

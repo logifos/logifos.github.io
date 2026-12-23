@@ -6,7 +6,7 @@ import contract from '../data/contract.json';
 
 const negotiation = JSON.stringify({ schema_version: contract.schema_version, abi_version: contract.abi_version, op: 'negotiate' }, null, 2);
 ---
-<Site title="Wire API" description="The released Logifos wire contract: negotiate, parse and render over one UTF-8 JSON boundary, with fonts supplied per call and typed refusals." page="api">
+<Site title="Wire API" description="The released Logifos wire contract: negotiate, parse (MathML or LaTeX), render and batch over one UTF-8 JSON boundary, with fonts supplied per call and typed refusals." page="api">
   <section class="opening" aria-labelledby="title">
     <p class="kicker">API / wire contract</p>
     <h1 id="title">Explicit requests.<br />Bounded results.</h1>
@@ -36,7 +36,7 @@ const negotiation = JSON.stringify({ schema_version: contract.schema_version, ab
     <h2 id="bytes-title">Bytes and failures</h2>
     <p>The transport uses length-delimited UTF-8 JSON with no BOM or NUL terminator. Duplicate keys, invalid Unicode, nonfinite numbers and trailing data are refused. Version matching is exact; there is no best-effort downgrade. Byte limits and offsets count UTF-8 bytes.</p>
     <p>A success envelope has <code>ok: true</code> and <code>result</code>. A failure has <code>ok: false</code> and an <code>error</code> with code, message, JSON Pointer path and stage. Both carry ABI and schema versions. Diagnostic messages are not stable assertion strings.</p>
-    <p>Refusals are typed: <code>NOT_IMPLEMENTED</code>, <code>INVALID_REQUEST</code>, <code>UNKNOWN_OPTION</code>, <code>INVALID_SOURCE</code>, <code>INVALID_FORMULA</code>, <code>UNSUPPORTED_CONTRACT</code>, <code>UNSUPPORTED_OUTPUT</code>, <code>INVALID_FONT</code>, <code>MISSING_FONT</code>, <code>MISSING_GLYPH</code>, <code>RESOURCE_LIMIT</code> and their companions. The linked response schema owns the complete vocabulary.</p>
+    <p>Refusals are typed: <code>NOT_IMPLEMENTED</code>, <code>INVALID_REQUEST</code>, <code>UNKNOWN_OPTION</code>, <code>INVALID_SOURCE</code>, <code>INVALID_FORMULA</code>, <code>UNSUPPORTED_CONTRACT</code>, <code>UNSUPPORTED_OUTPUT</code>, <code>INVALID_FONT</code>, <code>MISSING_FONT</code>, <code>MISSING_GLYPH</code>, <code>RESOURCE_LIMIT</code>, <code>UNSUPPORTED_ALT_TEXT</code> and their companions. Every refusal carries a code, a JSON Pointer path and a stage (<code>decode</code> or <code>contract</code>).</p>
   </section>
   <section id="fonts" aria-labelledby="fonts-title">
     <h2 id="fonts-title">Per-call options and fonts</h2>
@@ -45,8 +45,8 @@ const negotiation = JSON.stringify({ schema_version: contract.schema_version, ab
     <p>The contract specifies request, response, depth, tree, glyph and decoded-font ceilings. Callers may lower limits; negotiation advertises the effective ceilings. Consult the pinned guide for the values and enforcement order.</p>
   </section>
   <section id="results" aria-labelledby="results-title">
-    <h2 id="results-title">SVG, metrics and ownership</h2>
-    <p>An SVG result is self-contained: no scripts, no external resources, no host-font text. Layout metrics use CSS pixels with a top-left origin, x rightward and y downward; width is advance, height is the baseline distance, depth extends below it, and baseline equals height. Ink bounds can overhang the logical box.</p>
+    <h2 id="results-title">The SVG result and ownership</h2>
+    <p>An SVG result is the document alone: <code>&#123;"svg": "..."&#125;</code>. It is self-contained: no scripts, no external resources, no host-font text. Layout uses CSS pixels with a top-left origin, x rightward and y downward: width is the advance, height is the baseline distance, depth extends below it, and baseline equals height; ink bounds can overhang the logical box.</p>
     <p>The native ABI leaves input bytes with the caller; owned response bytes are freed exactly once through the library that allocated them. Panics do not cross runtime boundaries. The WASM transport verifies the receipt and artifact bytes before use.</p>
     <p><a href="/migration.html#compatibility">How compatibility is checked →</a></p>
   </section>
