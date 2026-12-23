@@ -1,0 +1,38 @@
+---
+layout: ../../layouts/BlogPost.astro
+date: "2026-12-23"
+authors:
+  - Logifos Team
+title: "Logifos 0.1.34: batch and render_many in Python, the aligned wire contract, and the typed Rust API"
+description: "The Logifos math formula engine 0.1.34 reaches npm and PyPI on engine main 26817cd2: batch and render_many in the Python runtime, the contract documents aligned with the wire, and a typed logifos::api Rust entry."
+---
+
+npm and PyPI publish Logifos 0.1.34 on engine revision `26817cd2`; RubyGems
+stays at 0.1.34 (Ruby 4.1) until the next gem, which carries the same
+engine revision.
+
+- **`batch` and `render_many` in Python** (logifos-py#53). `logifos.batch`
+  runs `parse` and `render` items under one options block and returns a
+  typed `BatchResult` (one `BatchOutcome` per item, each a `ParsedFormula`,
+  an `SvgResult` or an `ErrorDetails`); `logifos.render_many` parses and
+  renders many sources in chunks of 64 in source order, retrying a chunk
+  refused a resource limit per source. The same helpers merged into
+  logifos-ruby (ruby#97) and ship with its next gem.
+- **The contract documents match the wire** (logifos-rs#256).
+  `docs/CONTRACT.md`, the request and response schemas, `contracts/pins.json`
+  and the checker now describe the engine as implemented: the capabilities,
+  parse, svg and batch result shapes; the error codes and stages the engine
+  emits; the 32-level JSON depth and 65,536-byte source ceilings; and the
+  pinned Formula contract. The site's contract links point at this revision.
+- **A typed Rust API** (logifos-rs#258). `logifos::api` wraps the JSON
+  boundary for Rust callers: `negotiate`, `parse`, `render`, `render_mathml`,
+  `render_latex` and `batch` answer typed results or an `ApiError` carrying
+  the typed `Failure` (`ErrorCode`, `Stage`, message, path).
+- **Refusals reach every runtime.** `UNSUPPORTED_ALT_TEXT` maps to a typed
+  error in the TypeScript (ts#52) and Python (py#52) runtimes.
+
+The logifos crate also drops the C-ABI leftovers it never compiled
+(logifos-rs#257); the real C ABI is `logifos-ffi`. The testsuite repository
+gained an on-demand verify workflow (logifos-testsuite#25) that fetches the
+corpora and grading fonts, exports the derived corpus and compares the
+pinned stage against a fresh emission.
