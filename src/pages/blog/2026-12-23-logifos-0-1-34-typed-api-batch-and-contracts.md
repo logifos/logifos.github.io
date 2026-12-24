@@ -8,9 +8,9 @@ description: "The Logifos math formula engine 0.1.34 reaches npm and PyPI on eng
 ---
 
 Logifos 0.1.34 reaches npm and PyPI on engine revision `26817cd2`, and
-RubyGems publishes 0.1.36 on the same revision with the Ruby `batch` and
-`render_many` helpers, the Ractor context architecture, and the
-`Logifos::Context` enclosure.
+RubyGems publishes 0.1.37 on the same revision with the Ruby `batch` and
+`render_many` helpers, the Ractor context architecture, the
+`Logifos::Context` enclosure, and the libc-explicit GNU Linux platform names.
 
 - **`batch` and `render_many` in Python** (logifos-py#53). `logifos.batch`
   runs `parse` and `render` items under one options block and returns a
@@ -39,6 +39,12 @@ RubyGems publishes 0.1.36 on the same revision with the Ruby `batch` and
   can be created inside any Ractor. `Logifos.context` keeps one default per
   Ractor, the module-level API delegates to it and accepts an explicit
   `context:`, and nothing crosses a Ractor boundary.
+- **GNU Linux gems named for their libc** (logifos-ruby#106, in 0.1.37).
+  RubyGems matched an unversioned `x86_64-linux` platform against musl too and
+  picked it over `-linux-musl` on Alpine (parsanol-ruby#710). The GNU Linux
+  platform gems now ship as `x86_64-linux-gnu`, `aarch64-linux-gnu` and
+  `arm-linux-gnu` beside the `-linux-musl` gems, so Alpine resolves its musl
+  build and glibc resolves the GNU one.
 - **Refusals reach every runtime.** `UNSUPPORTED_ALT_TEXT` maps to a typed
   error in the TypeScript (ts#52) and Python (py#52) runtimes.
 
