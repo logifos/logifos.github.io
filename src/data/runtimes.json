@@ -15,7 +15,7 @@
     "name": "Ruby",
     "package": "logifos",
     "repository": "logifos-ruby",
-    "released": "0.1.36",
+    "released": "0.1.37",
     "install": "gem install logifos",
     "development": "Ruby 3.2 or later.",
     "transport": "MRI extension (magnus) over logifos-ffi, with a vendored portable C ABI cdylib tier",
