@@ -7,10 +7,11 @@ title: "Logifos 0.1.34: batch and render_many in Python, the aligned wire contra
 description: "The Logifos math formula engine 0.1.34 reaches npm and PyPI on engine main 26817cd2: batch and render_many in the Python runtime, the contract documents aligned with the wire, and a typed logifos::api Rust entry."
 ---
 
-Logifos 0.1.34 reaches npm and PyPI on engine revision `26817cd2`, and
-RubyGems publishes 0.1.37 on the same revision with the Ruby `batch` and
-`render_many` helpers, the Ractor context architecture, the
-`Logifos::Context` enclosure, and the libc-explicit GNU Linux platform names.
+Logifos 0.1.35 reaches npm and PyPI on the released engine `7494e263`
+(crates 0.1.2), and RubyGems publishes 0.1.39 on the same revision with the
+Ruby `batch` and `render_many` helpers, the Ractor context architecture, the
+`Logifos::Context` enclosure, the libc-explicit GNU Linux platform names, and
+the Ractor audit.
 
 - **`batch` and `render_many` in Python** (logifos-py#53). `logifos.batch`
   runs `parse` and `render` items under one options block and returns a
@@ -45,6 +46,15 @@ RubyGems publishes 0.1.37 on the same revision with the Ruby `batch` and
   platform gems now ship as `x86_64-linux-gnu`, `aarch64-linux-gnu` and
   `arm-linux-gnu` beside the `-linux-musl` gems, so Alpine resolves its musl
   build and glibc resolves the GNU one.
+- **Engine 0.1.2 under every runtime** (ts#57, py#57, ruby#108). The crates.io
+  0.1.2 release commit `7494e263` is the engine all three runtimes pin (npm
+  0.1.35, PyPI 0.1.35, gem 0.1.38); the receipt-pinned WASM artifact's
+  receipt is `ac0ebde8…`.
+- **The Ractor audit in Ruby** (logifos-ruby#109–#114, in 0.1.39). The default
+  `Logifos::Context` is per Ractor — kept in Ractor-local storage and shared by
+  the Ractor's threads and fibers — and the typed results, a `Logifos::Config`
+  and the font payloads are deep-frozen, Ractor-shareable read-only values;
+  worker Ractors render, batch and load YAML configurations.
 - **Refusals reach every runtime.** `UNSUPPORTED_ALT_TEXT` maps to a typed
   error in the TypeScript (ts#52) and Python (py#52) runtimes.
 
