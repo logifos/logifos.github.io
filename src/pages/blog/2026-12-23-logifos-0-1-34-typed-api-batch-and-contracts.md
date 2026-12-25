@@ -8,7 +8,7 @@ description: "The Logifos math formula engine 0.1.34 reaches npm and PyPI on eng
 ---
 
 Logifos 0.1.35 reaches npm and PyPI on the released engine `7494e263`
-(crates 0.1.2), and RubyGems publishes 0.1.39 on the same revision with the
+(crates 0.1.2), and RubyGems publishes 0.1.40 on the same revision with the
 Ruby `batch` and `render_many` helpers, the Ractor context architecture, the
 `Logifos::Context` enclosure, the libc-explicit GNU Linux platform names, and
 the Ractor audit.
@@ -55,6 +55,13 @@ the Ractor audit.
   the Ractor's threads and fibers — and the typed results, a `Logifos::Config`
   and the font payloads are deep-frozen, Ractor-shareable read-only values;
   worker Ractors render, batch and load YAML configurations.
+- **The release train rides parsanol-ruby's** (logifos-ruby#115, in 0.1.40).
+  The GNU Linux platform gems are built under their `-linux-gnu` names by the
+  cross-gem matrix itself (as parsanol-ruby#710 does), the Ruby 4.1 binary is
+  withheld until a 4.1.0-capable dock image exists (the published images carry
+  the superseded 4.1.0-preview1 ABI) while the platform gems keep the gemspec's
+  `>= 3.2.0` floor so a newer Ruby runs the ffi cdylib tier, and every library
+  file now loads on its own.
 - **Refusals reach every runtime.** `UNSUPPORTED_ALT_TEXT` maps to a typed
   error in the TypeScript (ts#52) and Python (py#52) runtimes.
 
