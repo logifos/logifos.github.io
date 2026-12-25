@@ -8,10 +8,10 @@ description: "The Logifos math formula engine 0.1.34 reaches npm and PyPI on eng
 ---
 
 Logifos 0.1.35 reaches npm and PyPI on the released engine `7494e263`
-(crates 0.1.2), and RubyGems publishes 0.1.40 on the same revision with the
+(crates 0.1.2), and RubyGems publishes 0.1.41 on the same revision with the
 Ruby `batch` and `render_many` helpers, the Ractor context architecture, the
-`Logifos::Context` enclosure, the libc-explicit GNU Linux platform names, and
-the Ractor audit.
+`Logifos::Context` enclosure, the libc-explicit GNU Linux platform names, the
+Ractor audit, and the released Ruby 4.1.0 in the Linux and macOS platform gems.
 
 - **`batch` and `render_many` in Python** (logifos-py#53). `logifos.batch`
   runs `parse` and `render` items under one options block and returns a
@@ -57,11 +57,16 @@ the Ractor audit.
   worker Ractors render, batch and load YAML configurations.
 - **The release train rides parsanol-ruby's** (logifos-ruby#115, in 0.1.40).
   The GNU Linux platform gems are built under their `-linux-gnu` names by the
-  cross-gem matrix itself (as parsanol-ruby#710 does), the Ruby 4.1 binary is
-  withheld until a 4.1.0-capable dock image exists (the published images carry
-  the superseded 4.1.0-preview1 ABI) while the platform gems keep the gemspec's
-  `>= 3.2.0` floor so a newer Ruby runs the ffi cdylib tier, and every library
-  file now loads on its own.
+  cross-gem matrix itself (as parsanol-ruby#710 does), the Ruby 4.1 binary was
+  withheld through 0.1.40 (the published images carry the superseded
+  4.1.0-preview1 ABI) while the platform gems keep the gemspec's `>= 3.2.0`
+  floor so a newer Ruby runs the ffi cdylib tier, and every library file now
+  loads on its own.
+- **The released Ruby 4.1.0 in the platform gems** (logifos-ruby#116 and
+  #119, in 0.1.41). The trains cross-build the released 4.1.0 inside the dock
+  image before the gem build, the darwin 4.1 extension compiles rb-sys's
+  stable-API shims itself, and four Ruby 4.1 smokes load the binary on the
+  released interpreter; see [the 0.1.41 post](/blog/2026-12-26-logifos-0-1-41-ruby-4-1-0).
 - **Refusals reach every runtime.** `UNSUPPORTED_ALT_TEXT` maps to a typed
   error in the TypeScript (ts#52) and Python (py#52) runtimes.
 
