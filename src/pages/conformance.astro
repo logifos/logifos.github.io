@@ -1,0 +1,106 @@
+---
+import Site from '../layouts/Site.astro';
+import ContractLinks from '../components/ContractLinks.astro';
+import StatusNotice from '../components/StatusNotice.astro';
+import conformance from '../data/conformance.json';
+
+type Row = (typeof conformance.corpora)[number];
+type Total = (typeof conformance.totals)['mathjax'];
+
+const format = (value: number) => value.toLocaleString('en-US');
+const label = (mathjaxFont: string) =>
+  mathjaxFont === 'mathjax' ? 'own (NewCM)' : 'STIX Two (same face)';
+const date = conformance.date.slice(0, 10);
+const rows = conformance.corpora;
+const totals = Object.entries(conformance.totals) as [string, Total][];
+const totalLabel = (variant: string) =>
+  variant === 'mathjax' ? 'total, MathJax own fonts' : 'total, MathJax STIX Two';
+const repo = 'https://github.com/logifos/logifos-rs/blob/main';
+const receipt = `${repo}/benchmarks/sota/results/${date}-conformance.md`;
+---
+<Site title="Conformance" description="Visual conformance receipts: pixel agreement of Logifos's SVG against MathJax 4's for the same MathML, per corpus and grading font, with refusals in the denominator." page="conformance">
+  <section class="opening" aria-labelledby="title">
+    <p class="kicker">Benchmarks / visual conformance</p>
+    <h1 id="title">The same ink,<br />measured pixel by pixel.</h1>
+    <p class="introduction">Of the MathML documents both engines render, how many produce the same ink? Dated receipts rasterize Logifos's SVG and MathJax 4's for the same document, align them at the viewBox origin, and score agreement with a one-pixel tolerance. Refusals of either engine stay in the denominator: losses as prominent as wins.</p>
+    <StatusNotice />
+  </section>
+  <section id="receipt" aria-labelledby="receipt-title">
+    <h2 id="receipt-title">The {date} receipt</h2>
+    <p>Per corpus and grading font, over the fetched reference corpora's MathML cases: documents, how many both engines rendered, agreement bands, the medians of the ink difference, the size ratio and the raster extents (Logifos / MathJax), and each engine's refusals. MathJax is rendered twice — with its own fonts beside every Logifos face, and with the STIX Two Math font package beside the STIX Two face (the same outlines as Logifos's face, which isolates the layout from the glyph design).</p>
+    <div class="table-scroll" role="region" aria-label="Visual conformance per corpus and font" tabindex="0">
+      <table>
+        <caption>Ink agreement per corpus and font ({date}; Logifos {conformance.engines.logifos}, MathJax {conformance.engines.mathjax}, {conformance.rasterizer.package} {conformance.rasterizer.version} at {conformance.px_per_em} px/em)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Corpus</th>
+            <th scope="col">Logifos font</th>
+            <th scope="col">MathJax font</th>
+            <th scope="col">Documents</th>
+            <th scope="col">Both rendered</th>
+            <th scope="col">Not compared</th>
+            <th scope="col">≥ 99 %</th>
+            <th scope="col">≥ 95 %</th>
+            <th scope="col">&lt; 95 %</th>
+            <th scope="col">Median ink difference</th>
+            <th scope="col">Median width / height ratio</th>
+            <th scope="col">Refused: Logifos, MathJax</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row: Row) => (
+            <tr data-corpus={row.corpus} data-font={row.font} data-mathjax-font={row.mathjax_font}>
+              <th scope="row">{row.corpus}</th>
+              <td>{row.font}</td>
+              <td>{label(row.mathjax_font)}</td>
+              <td>{format(row.documents)}</td>
+              <td>{format(row.both_rendered)}</td>
+              <td>{format(row.mathjax_multiline + row.raster_over_budget)}</td>
+              <td>{format(row.agreement.at_least_99)}</td>
+              <td>{format(row.agreement.at_least_95)}</td>
+              <td>{format(row.agreement.below_95)}</td>
+              <td>{row.median_ink_difference ?? '—'}</td>
+              <td>{row.median_width_ratio ?? '—'} / {row.median_height_ratio ?? '—'}</td>
+              <td>{format(row.logifos_refused)}, {format(row.mathjax_refused)}</td>
+            </tr>
+          ))}
+          {totals.map(([variant, total]) => (
+            <tr data-total={variant}>
+              <th scope="row">{totalLabel(variant)}</th>
+              <td></td>
+              <td></td>
+              <td>{format(total.documents)}</td>
+              <td>{format(total.both_rendered)}</td>
+              <td>{format(total.mathjax_multiline + total.raster_over_budget)}</td>
+              <td>{format(total.agreement.at_least_99)}</td>
+              <td>{format(total.agreement.at_least_95)}</td>
+              <td>{format(total.agreement.below_95)}</td>
+              <td>{total.median_ink_difference ?? '—'}</td>
+              <td>{total.median_width_ratio ?? '—'} / {total.median_height_ratio ?? '—'}</td>
+              <td>{format(total.logifos_refused)}, {format(total.mathjax_refused)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section id="reading" aria-labelledby="reading-title">
+    <h2 id="reading-title">Reading the receipt</h2>
+    <p>The <strong>STIX Two rows</strong> are the layout comparison: the same glyph outlines on both sides. 1,145 of the 7,162 compared documents reach 99 % ink agreement (85 more at 95 %), and the medians of the width and height ratios are 0.992 and 1.000 — the two engines size the same formula almost identically. The remaining documents disagree because the engines place the same glyphs differently: spacing and padding defaults differ (a display-style fraction of two digits is 0.93 em wide in MathJax against 0.5 em in Logifos at 72 px/em; MathJax's canon render converts the <code>&lt;math&gt;</code> element in inline mode while Logifos lays the same source out in display style). A one-pixel disagreement cascades: one misplaced operator shifts every glyph after it. The bands are a strict pixel reading, not a typographic verdict.</p>
+    <p>The <strong>own-font rows</strong> compare different faces (MathJax New Computer Modern against STIX Two Math or Cambria Math): no document reaches 99 % agreement, and the median ink difference is 0.84 — what the engines as issued differ by.</p>
+    <p>Logifos's SVGs are larger: the median byte ratio is 2.2 on the own-font rows and 2.6 on the STIX Two rows — one <code>&lt;path&gt;</code> per glyph against MathJax's glyph cache of <code>&lt;defs&gt;</code> and <code>&lt;use&gt;</code>.</p>
+  </section>
+  <section id="method" aria-labelledby="method-title">
+    <h2 id="method-title">How the receipt is produced</h2>
+    <ul>
+      <li><strong>Shared corpus.</strong> The fetched reference corpora's MathML cases, each input file's hash checked against its manifest. Logifos's render is the canon artifact under <code>corpus/canon/logifos/&lt;font&gt;/</code> (the engine's native stages with that grading font); MathJax's is <code>corpus/canon/mathjax/</code> (or <code>mathjax-stix2/</code>) rendered by <code>scripts/render-canon-mathjax.mjs</code> at the pinned MathJax {conformance.engines.mathjax}; an <code>.error</code> sidecar is MathJax's refusal.</li>
+      <li><strong>One rasterizer, one scale.</strong> Both SVGs are rasterized with the pinned <code>{conformance.rasterizer.package}</code> {conformance.rasterizer.version} at {conformance.px_per_em} px/em: Logifos's corpus layout is {conformance.logifos_layout_px} px/em (its viewBox is in CSS pixels), MathJax's viewBox is 1000 units/em.</li>
+      <li><strong>Aligned at the viewBox origin.</strong> Each SVG is sized from its viewBox with the viewBox origin at the bitmap's (0, 0): the two bounding boxes are compared from their top-left corners.</li>
+      <li><strong>Ink agreement.</strong> Ink is an alpha above {conformance.ink_alpha}. A pixel of one mask with no ink in the other's {conformance.dilation_px} px dilation is a disagreement, so sub-pixel placement does not count; agreement = 1 − disagreeing / union ink; the bands are documents at or above 99 % and 95 % agreement and below.</li>
+      <li><strong>Not compared, counted.</strong> A document MathJax lays out on several lines (one <code>&lt;svg&gt;</code> per line) or whose raster would exceed {format(conformance.max_raster_pixels)} pixels is counted as rendered, not compared; both classes stay in the documents and refusal counts.</li>
+      <li><strong>Refusals stay in the denominator</strong>, and the byte-size, width and height ratios (Logifos / MathJax) are reported beside the agreement.</li>
+    </ul>
+    <p>The harness is <a href={`${repo}/benchmarks/sota/conformance.mjs`}>benchmarks/sota/conformance.mjs</a>; the tables and methodology are in <a href={`${repo}/docs/CONFORMANCE.md`}>docs/CONFORMANCE.md</a> · <a href={receipt}>the {date} receipt →</a> · <a href="/benchmarks.html">render timing →</a></p>
+  </section>
+  <ContractLinks />
+</Site>
