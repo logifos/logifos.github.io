@@ -48,6 +48,7 @@ import StatusNotice from '../components/StatusNotice.astro';
             </select>
           </label>
           <label class="playground-check"><input id="playground-iso" type="checkbox" /> ISO 80000 spacing</label>
+          <label class="playground-check"><input id="playground-compare" type="checkbox" /> Compare with MathJax</label>
           <button id="playground-render" type="button" disabled>Render</button>
         </div>
       </div>
@@ -62,6 +63,25 @@ import StatusNotice from '../components/StatusNotice.astro';
       </div>
     </div>
   </section>
+  <section id="compare" aria-labelledby="compare-title" hidden>
+    <h2 id="compare-title">Side by side with MathJax 4</h2>
+    <p>The same MathML rendered twice: Logifos through the receipt-pinned WASM artifact with STIX Two Math as its caller font, and MathJax 4.1.3 through its <code>mml-svg</code> component, bundled into this site from the npm package and loaded only when you turn the comparison on. The display mode is shared; the font size, colour and design options apply to Logifos only, because MathJax brings its own fonts and spacing. Each size is the UTF-8 byte length of the <code>&lt;svg&gt;</code> element alone.</p>
+    <div class="compare-grid">
+      <div>
+        <h3>Logifos</h3>
+        <div id="compare-logifos" class="playground-output"></div>
+        <p id="compare-logifos-meta" class="compare-meta"></p>
+        <p id="compare-logifos-receipt" class="compare-meta"></p>
+      </div>
+      <div>
+        <h3>MathJax 4.1.3</h3>
+        <div id="compare-mathjax" class="playground-output"></div>
+        <p id="compare-mathjax-meta" class="compare-meta"></p>
+        <p id="compare-mathjax-error" class="playground-error" hidden></p>
+      </div>
+    </div>
+    <p class="compare-meta">The Logifos receipt names what produced the document — the SVG's SHA-256, the engine version, the font's proven hash and the contract identity — once the shipped runtime returns one (logifos-rs#267); until then the line says so.</p>
+  </section>
   <section id="how" aria-labelledby="how-title">
     <h2 id="how-title">What this page does</h2>
     <ul>
@@ -69,6 +89,7 @@ import StatusNotice from '../components/StatusNotice.astro';
       <li>The font is STIX Two Math (OFL) from the pinned google/fonts revision, checked by SHA-256.</li>
       <li>Each render is one <code>renderMathml</code> call — <code>parse</code> then <code>render</code> over the same wire boundary the Ruby, Python and TypeScript runtimes use — with the wire's own options: <code>display</code>, <code>font_size_px</code>, <code>color</code>, <code>design.alt_text</code> and <code>design.spacing.profile</code>.</li>
       <li>A refusal shows its typed code, stage and JSON path.</li>
+      <li>The comparison renders the same source and display mode through MathJax 4.1.3's <code>mml-svg</code> component, served from this site's own bundle (no CDN script); MathJax's fonts, spacing and output are its own.</li>
     </ul>
     <p><a href="/api.html#operations">The wire contract →</a> · <a href="/configuration.html">The design surface →</a></p>
   </section>
@@ -76,6 +97,7 @@ import StatusNotice from '../components/StatusNotice.astro';
 
 <script>
   import { initialize, LogifosError } from 'logifos/browser';
+  import mathjaxUrl from 'mathjax/mml-svg.js?url';
 
   // The pinned artifact (the npm package carries the same version) and the
   // pinned STIX Two Math TTF from google/fonts (corpus/fonts.json revision).
@@ -143,6 +165,90 @@ import StatusNotice from '../components/StatusNotice.astro';
   const status = byId('playground-status');
   const copySvg = byId('playground-copy-svg');
   const copySource = byId('playground-copy-source');
+  const compare = byId('playground-compare');
+  const compareSection = byId('compare');
+  const compareLogifos = byId('compare-logifos');
+  const compareLogifosMeta = byId('compare-logifos-meta');
+  const compareLogifosReceipt = byId('compare-logifos-receipt');
+  const compareMathjax = byId('compare-mathjax');
+  const compareMathjaxMeta = byId('compare-mathjax-meta');
+  const compareMathjaxError = byId('compare-mathjax-error');
+
+  // MathJax 4's combined mml-svg component (MathML input, SVG output, its own
+  // fonts), bundled from the npm package and loaded only on the first
+  // comparison. It exposes MathJax.startup once its startup promise settles.
+  let mathjaxStartup = null;
+  function loadMathJax() {
+    if (!mathjaxStartup) {
+      mathjaxStartup = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = mathjaxUrl;
+        script.onload = () => {
+          const mathjax = window.MathJax;
+          Promise.resolve(mathjax && mathjax.startup && mathjax.startup.promise).then(
+            () => (mathjax ? resolve(mathjax) : reject(new Error('MathJax did not start'))),
+            reject,
+          );
+        };
+        script.onerror = () => reject(new Error('MathJax could not load'));
+        document.head.append(script);
+      }).catch((error) => {
+        mathjaxStartup = null;
+        throw error;
+      });
+    }
+    return mathjaxStartup;
+  }
+
+  const utf8Size = (text) => new Blob([text]).size;
+
+  function altTextOf(svg) {
+    const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    const desc = parsed.querySelector('desc');
+    return desc ? desc.textContent : '';
+  }
+
+  // The comparison: the Logifos result (or its refusal) beside MathJax's
+  // render of the same source and display mode, each with its SVG's byte
+  // size; the Logifos alt text and receipt sit under its panel.
+  async function renderCompare(result) {
+    if (result) {
+      compareLogifos.innerHTML = result.svg;
+      const desc = altTextOf(result.svg);
+      compareLogifosMeta.textContent =
+        `${utf8Size(result.svg).toLocaleString('en-US')} bytes of SVG` +
+        (desc ? ` · alt text (${altText.value}): ${desc}` : ' · no alt text');
+      const receipt = result.receipt;
+      compareLogifosReceipt.textContent = receipt
+        ? `Receipt: svg_sha256 ${receipt.svg_sha256} · engine ${receipt.engine_version} · ` +
+          receipt.fonts
+            .map((font) => `${font.id} ${font.sha256.slice(0, 12)}… face ${font.face_index}`)
+            .join(', ') +
+          ` · contract ${receipt.formula_contract.revision.slice(0, 12)}`
+        : 'Receipt: the shipped runtime does not return one yet (logifos-rs#267).';
+    } else {
+      compareLogifos.replaceChildren();
+      compareLogifosMeta.textContent = 'Logifos refused this source (the typed refusal is above).';
+      compareLogifosReceipt.textContent = '';
+    }
+    compareMathjax.replaceChildren();
+    compareMathjaxError.hidden = true;
+    try {
+      const mathjax = await loadMathJax();
+      const node = mathjax.startup.document.convert(source.value, {
+        display: display.value === 'block',
+      });
+      compareMathjax.innerHTML = mathjax.startup.adaptor.outerHTML(node);
+      const svg = compareMathjax.querySelector('svg');
+      compareMathjaxMeta.textContent = svg
+        ? `${utf8Size(svg.outerHTML).toLocaleString('en-US')} bytes of SVG · MathJax's own fonts`
+        : 'MathJax returned no SVG.';
+    } catch (error) {
+      compareMathjaxMeta.textContent = '';
+      compareMathjaxError.textContent = `MathJax could not render this source: ${String(error && error.message ? error.message : error)}`;
+      compareMathjaxError.hidden = false;
+    }
+  }
 
   let runtime = null;
   let fontBytes = null;
@@ -178,6 +284,7 @@ import StatusNotice from '../components/StatusNotice.astro';
       copySvg.disabled = false;
       output.innerHTML = result.svg;
       status.textContent = `Rendered ${result.svg.length.toLocaleString('en-US')} bytes of SVG in ${elapsed} ms.`;
+      if (compare.checked) await renderCompare(result);
     } catch (error) {
       lastSvg = '';
       copySvg.disabled = true;
@@ -188,6 +295,7 @@ import StatusNotice from '../components/StatusNotice.astro';
         showError(String(error && error.message ? error.message : error));
         status.textContent = 'The request failed.';
       }
+      if (compare.checked) await renderCompare(null);
     }
   }
 
@@ -223,6 +331,10 @@ import StatusNotice from '../components/StatusNotice.astro';
   for (const control of [display, size, color, altText, iso]) {
     control.addEventListener('change', () => void render());
   }
+  compare.addEventListener('change', () => {
+    compareSection.hidden = !compare.checked;
+    if (compare.checked) void render();
+  });
   copySvg.addEventListener('click', () => {
     navigator.clipboard.writeText(lastSvg).then(
       () => { status.textContent = 'Copied the SVG to the clipboard.'; },

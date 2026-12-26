@@ -108,7 +108,9 @@ pre code { overflow-wrap: normal; }
 .playground-actions { display: flex; gap: 0.6rem; margin-top: 0.75rem; }
 .playground-actions button { font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 0.25rem; padding: 0.35rem 0.85rem; cursor: pointer; }
 .playground-actions button:disabled { opacity: 0.5; cursor: default; }
-@media (max-width: 48rem) { .playground-grid { grid-template-columns: 1fr; } }
+.compare-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; margin-block: 1.25rem; }
+.compare-meta { font-size: 0.9rem; overflow-wrap: anywhere; }
+@media (max-width: 48rem) { .playground-grid, .compare-grid { grid-template-columns: 1fr; } }
 
 @media (max-width: 38rem) {
   .frame { width: calc(100% - 2rem); }
