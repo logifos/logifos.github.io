@@ -43,6 +43,14 @@ LOGIFOS_LIBRARY_PATH=$PWD/../../target/release/liblogifos_ffi.so dotnet test Log
     </div>
     <p>Every call takes the caller's font resources, like the runtimes; the bindings' rendering tests use the grading face the corpus pins. Set <code>LOGIFOS_TEST_FONT</code> to run them from a checkout.</p>
   </section>
+  <section id="cli" aria-labelledby="cli-title">
+    <h2 id="cli-title">The command line</h2>
+    <p>The <code>logifos</code> binary converts without code, over the same typed facade and caller fonts: <code>render</code> one MathML or LaTeX document, or <code>batch</code> a directory in name order. A refusal prints its typed code on standard error and exits 3. The crate <code>logifos-cli</code> lives in the engine repository and is workspace-only (<code>publish = false</code>).</p>
+    <pre><code>{`cargo build --release -p logifos-cli
+logifos render formula.mathml -o formula.svg --font STIXTwoMath-Regular.ttf
+logifos batch formulas/ -o out/ --font STIXTwoMath-Regular.ttf --latex`}</code></pre>
+    <p><a href="https://github.com/logifos/logifos-rs/blob/main/docs/CLI.md">docs/CLI.md</a> lists the flags, the exit statuses and the output naming.</p>
+  </section>
   <section id="source" aria-labelledby="source-title">
     <h2 id="source-title">Source checkouts</h2>
     <p>Clone the repositories and follow each README for its local development setup:</p>
