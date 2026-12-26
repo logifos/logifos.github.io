@@ -7,7 +7,7 @@ import runtimes from '../data/runtimes.json';
   <section class="opening" aria-labelledby="title">
     <p class="kicker">Install / registry packages and source</p>
     <h1 id="title">Install the<br />runtime you use.</h1>
-    <p class="introduction">Ruby, TypeScript, Python and Rust packages are published; the Rust crates are on crates.io under the bare name <code>logifos</code> at 0.1.1.</p>
+    <p class="introduction">Ruby, TypeScript, Python and Rust packages are published; the Rust crates are on crates.io under the bare name <code>logifos</code> at 0.1.1. The Go and .NET bindings load the engine's portable C ABI cdylib from the engine repository.</p>
     <StatusNotice />
   </section>
   <section id="runtimes" aria-labelledby="runtimes-title">
@@ -23,6 +23,25 @@ import runtimes from '../data/runtimes.json';
     <p>Every render takes the caller's font resources (OpenType MATH faces) explicitly: the engine bundles no font and looks up no host font. Python wheels are published without an sdist; the TypeScript package ships the verified, receipt-pinned WASM artifact.</p>
     <p>The Rust crates <code>logifos</code> (the facade under the bare name), <code>logifos-model</code>, <code>logifos-layout</code>, <code>logifos-svg</code> and <code>logifos-json</code> are published on crates.io at 0.1.1 through crates.io trusted publishing; <code>cargo add logifos</code> installs the facade.</p>
     <p>API references: <a href="https://docs.rs/logifos">docs.rs/logifos</a>, <a href="https://docs.rs/logifos-model">logifos-model</a>, <a href="https://docs.rs/logifos-layout">logifos-layout</a>, <a href="https://docs.rs/logifos-svg">logifos-svg</a> and <a href="https://docs.rs/logifos-json">logifos-json</a>.</p>
+  </section>
+  <section id="bindings" aria-labelledby="bindings-title">
+    <h2 id="bindings-title">Language bindings over the C ABI</h2>
+    <p>Go and .NET are typed clients of the engine's C ABI (<code>logifos-ffi</code>), loaded at run time by path or <code>LOGIFOS_LIBRARY_PATH</code> — no compile-time native reference. They check ABI 1, schema 1 and the required feature bits on load and speak the same versioned JSON facade and typed refusals as the runtimes. Both live in the engine repository under <code>bindings/</code>.</p>
+    <div class="checkout">
+      <h3>Go</h3>
+      <pre><code>{`cargo build --locked --release -p logifos-ffi
+cd bindings/go
+LOGIFOS_LIBRARY_PATH=$PWD/../../target/release/liblogifos_ffi.so go test ./...`}</code></pre>
+      <p>Module <code>github.com/logifos/logifos-rs/bindings/go</code>, Go 1.21 or later; loaded with cgo <code>dlopen</code>. <a href="https://github.com/logifos/logifos-rs/blob/main/docs/BINDINGS.md">docs/BINDINGS.md</a> documents the API, the error types and <code>WithFonts</code>.</p>
+    </div>
+    <div class="checkout">
+      <h3>.NET</h3>
+      <pre><code>{`cargo build --locked --release -p logifos-ffi
+cd bindings/dotnet
+LOGIFOS_LIBRARY_PATH=$PWD/../../target/release/liblogifos_ffi.so dotnet test Logifos.sln`}</code></pre>
+      <p>Solution <code>Logifos.sln</code> (<code>net8.0</code>, .NET 8 SDK or later); loaded with <code>NativeLibrary</code>. <a href="https://github.com/logifos/logifos-rs/blob/main/docs/BINDINGS.md">docs/BINDINGS.md</a> documents the API, the exceptions and <code>Runtime.WithFonts</code>.</p>
+    </div>
+    <p>Every call takes the caller's font resources, like the runtimes; the bindings' rendering tests use the grading face the corpus pins. Set <code>LOGIFOS_TEST_FONT</code> to run them from a checkout.</p>
   </section>
   <section id="source" aria-labelledby="source-title">
     <h2 id="source-title">Source checkouts</h2>
