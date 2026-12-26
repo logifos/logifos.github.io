@@ -76,8 +76,14 @@ assert.match(installText, /gem install logifos/);
 assert.match(installText, /npm install logifos/);
 assert.match(installText, /pip install logifos/);
 assert.match(installText, /cargo add logifos/);
+assert.match(installText, /go test \.\/\.\.\./);
+assert.match(installText, /dotnet test Logifos\.sln/);
+assert.match(installText, /logifos render formula\.mathml/);
+assert.match(installText, /logifos batch formulas\//);
 assert.match(installText, /npm ci/);
 assert.match(installText, /npm run check:contracts/);
+assert.ok(pages.get('install.html').ids.includes('bindings'), 'install.html: missing bindings');
+assert.ok(pages.get('install.html').ids.includes('cli'), 'install.html: missing cli');
 const matrix = pages.get('status.html').nodes.find((node) => node.tagName === 'table');
 for (const label of ['Released version', 'Install', 'Transport', 'Output']) {
   assert.ok(descendants(matrix).some((node) => node.tagName === 'th' && visible(node) === label), `runtime matrix: missing ${label}`);
