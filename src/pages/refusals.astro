@@ -1,0 +1,157 @@
+---
+import Site from '../layouts/Site.astro';
+import ContractLinks from '../components/ContractLinks.astro';
+import StatusNotice from '../components/StatusNotice.astro';
+import refusals from '../data/refusals.json';
+import contract from '../data/contract.json';
+
+type Row = (typeof refusals.refusals)[number];
+
+interface ClassGroup {
+  code: string;
+  rows: Row[];
+}
+interface CorpusGroup {
+  corpus: string;
+  rows: Row[];
+  classes: ClassGroup[];
+}
+
+const format = (value: number) => value.toLocaleString('en-US');
+const rows: Row[] = refusals.refusals;
+
+const group = (list: Row[]): CorpusGroup[] => {
+  const byCorpus = new Map<string, Map<string, Row[]>>();
+  for (const row of list) {
+    const classes = byCorpus.get(row.corpus) ?? new Map<string, Row[]>();
+    const entries = classes.get(row.code) ?? [];
+    entries.push(row);
+    classes.set(row.code, entries);
+    byCorpus.set(row.corpus, classes);
+  }
+  return [...byCorpus.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([corpus, classes]) => ({
+      corpus,
+      rows: [...classes.values()].flat(),
+      classes: [...classes.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([code, entries]) => ({
+          code,
+          rows: [...entries].sort(
+            (x, y) => x.path.localeCompare(y.path) || x.font.localeCompare(y.font),
+          ),
+        })),
+    }));
+};
+
+const isGlyph = (row: Row) => row.code === 'MISSING_GLYPH';
+const fontSet = group(rows.filter(isGlyph));
+const conversion = group(rows.filter((row) => !isGlyph(row)));
+const total = (groups: CorpusGroup[]) => groups.reduce((n, corpus) => n + corpus.rows.length, 0);
+const fontSetTotal = total(fontSet);
+const conversionTotal = total(conversion);
+
+// The per-corpus table beside docs/REFUSALS.md's: refusals per corpus and
+// class, classes ordered by count then name.
+const byCorpus = new Map<string, Map<string, number>>();
+for (const row of rows) {
+  const classes = byCorpus.get(row.corpus) ?? new Map<string, number>();
+  classes.set(row.code, (classes.get(row.code) ?? 0) + 1);
+  byCorpus.set(row.corpus, classes);
+}
+const corpusSummary = [...byCorpus.entries()]
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([corpus, classes]) => ({
+    corpus,
+    total: [...classes.values()].reduce((a, b) => a + b, 0),
+    classes: [...classes.entries()].sort(([a, x], [b, y]) => y - x || a.localeCompare(b)),
+  }));
+
+const refusalsDoc = `${contract.repository}/blob/${contract.revision}/docs/REFUSALS.md`;
+---
+<Site title="Refusals" description="Every refused document behind the reference scoreboard, grouped by owner: the font set for MISSING_GLYPH and plurimath for the conversion boundary." page="refusals">
+  <section class="opening" aria-labelledby="title">
+    <p class="kicker">Scoreboard / refused documents</p>
+    <h1 id="title">Every refusal,<br />document by document.</h1>
+    <p class="introduction">The scoreboard counts {format(refusals.totals.refusal)} typed refusals behind {format(refusals.totals.pass)} rendered documents. This page lists every refused document, one row per corpus per grading font, grouped by the owner who closes it: the supplied font set for <code>MISSING_GLYPH</code>, plurimath for the conversion boundary.</p>
+    <StatusNotice />
+  </section>
+  <section id="totals" aria-labelledby="totals-title">
+    <h2 id="totals-title">Refusals by corpus and class</h2>
+    <p>A refusal is an observation, not a failure: the engine stops typed — never a silent glyph, never dropped content. Passes are counted on the <a href="/scoreboard.html">scoreboard</a> and not listed here; every refusal is. The <a href={refusalsDoc}>refusal coverage map</a> names the documented path for each class.</p>
+    <div class="table-scroll" role="region" aria-label="Refusals per corpus and class" tabindex="0">
+      <table>
+        <caption>Refused documents per corpus and class (one row per corpus per grading font)</caption>
+        <thead><tr><th scope="col">Corpus</th><th scope="col">Refusals</th><th scope="col">Classes</th></tr></thead>
+        <tbody>
+          {corpusSummary.map((entry) => (
+            <tr data-corpus={entry.corpus}>
+              <th scope="row">{entry.corpus}</th>
+              <td>{format(entry.total)}</td>
+              <td>{entry.classes.map(([code, count], index) => (
+                <>{index > 0 ? ' · ' : ''}<code>{code}</code> {format(count)}</>
+              ))}</td>
+            </tr>
+          ))}
+          <tr>
+            <th scope="row">total</th>
+            <td>{format(refusals.totals.refusal)}</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section id="font-set" aria-labelledby="font-set-title">
+    <h2 id="font-set-title">The font set — MISSING_GLYPH ({format(fontSetTotal)})</h2>
+    <p>The engine renders only glyphs from the caller's supplied font resources. When the decoded text carries a character no supplied face has, layout refuses <code>MISSING_GLYPH</code> and names the character in the Character column; it never substitutes a host glyph or paints a placeholder. Each grading face is supplied alone on the scoreboard — Cambria Math or STIX Two Math — so a character one face lacks refuses even when the other carries it: a fallback set renders 151 of the 673 named glyph refusals, the other 522 need a face that carries the character. <a href={`${refusalsDoc}#missing_glyph-the-documented-path`}>The documented path →</a></p>
+    {fontSet.map((corpus) => (
+      <div class="table-scroll" role="region" aria-label={`MISSING_GLYPH refusals in ${corpus.corpus}`} tabindex="0">
+        <h3 id={`font-set-${corpus.corpus}`}>{corpus.corpus} — {format(corpus.rows.length)}</h3>
+        <table>
+          <caption>MISSING_GLYPH refusals in {corpus.corpus}</caption>
+          <thead><tr><th scope="col">Document</th><th scope="col">Font</th><th scope="col">Character</th></tr></thead>
+          <tbody>
+            {corpus.classes.flatMap((group) => group.rows.map((row) => (
+              <tr>
+                <td><code>{row.path}</code></td>
+                <td>{row.font}</td>
+                <td><code>{row.detail ?? ''}</code></td>
+              </tr>
+            )))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+  </section>
+  <section id="conversion" aria-labelledby="conversion-title">
+    <h2 id="conversion-title">plurimath — the conversion boundary ({format(conversionTotal)})</h2>
+    <p>The engine never handles math syntax: the notation source parses through plurimath's facade, and a conversion it refuses is recorded as plurimath's and closed on their tracker — <a href="https://github.com/plurimath/plurimath-rs/issues/70">plurimath-rs#70</a> for the MathML gaps and <a href="https://github.com/plurimath/plurimath-rs/issues/65">#65</a> for LaTeX coverage. The Detail column carries the converter's message, bounded to 1,024 UTF-16 units as on the wire; a source that is not UTF-8 at all refuses <code>invalid_utf8</code> with no message.</p>
+    {conversion.map((corpus) => (
+      <div class="table-scroll" role="region" aria-label={`Conversion refusals in ${corpus.corpus}`} tabindex="0">
+        <h3 id={`conversion-${corpus.corpus}`}>{corpus.corpus} — {format(corpus.rows.length)}</h3>
+        <table>
+          <caption>Conversion refusals in {corpus.corpus}</caption>
+          <thead><tr><th scope="col">Class</th><th scope="col">Document</th><th scope="col">Font</th><th scope="col">Detail</th></tr></thead>
+          <tbody>
+            {corpus.classes.flatMap((group) => group.rows.map((row) => (
+              <tr>
+                <td><code>{row.code}</code></td>
+                <td><code>{row.path}</code></td>
+                <td>{row.font}</td>
+                <td>{row.detail ? <code>{row.detail}</code> : ''}</td>
+              </tr>
+            )))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+  </section>
+  <section id="method" aria-labelledby="method-title">
+    <h2 id="method-title">How this page is produced</h2>
+    <p>The list is <code>docs/REFUSALS.json</code> in the logifos-rs checkout, generated from the scoreboard snapshot <code>corpus/reference/report.json</code> by <code>scripts/refusal-list.py</code> together with the table in <code>docs/REFUSALS.md</code>. Each row is a refused case of the same replay the <a href="/scoreboard.html">scoreboard</a> counts: corpus, grading font, document path, input kind, refusing stage, code, and the detail the refusing stage named (the missing character <code>U+XXXX 'c'</code>, the converter's message, the wire's pointer).</p>
+    <p><a href="https://github.com/logifos/logifos-rs/blob/main/docs/REFUSALS.json">docs/REFUSALS.json →</a> · <a href={refusalsDoc}>The refusal coverage map →</a></p>
+  </section>
+  <ContractLinks />
+</Site>
