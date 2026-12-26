@@ -25,15 +25,17 @@ npm run preview -- --host 127.0.0.1
 ```
 
 Open the preview URL printed by Astro. The navigation links to status,
-scoreboard, architecture, API, configuration, install and migration pages.
+scoreboard, benchmarks, conformance, playground, architecture, API,
+configuration, install and migration pages.
 Stop the server with Ctrl-C. The committed `package-lock.json` fixes the
 dependency tree; `dist/`, `node_modules/` and `.astro/` are generated and
 ignored by Git.
 
-The built-site check reads all ten HTML pages and verifies the released status
-notice, the runtime components on the home and status pages, navigation,
-local files and fragments, the MIT notice, and the registry install commands.
-External links are checked for HTTPS syntax; no check makes network calls.
+The built-site check reads all thirteen HTML pages and verifies the released
+status notice, the runtime components on the home and status pages,
+navigation, local files and fragments, the MIT notice, and the registry
+install commands. External links are checked for HTTPS syntax; no check makes
+network calls.
 
 ## Contract references
 
@@ -58,9 +60,9 @@ emission for every dated post in `src/pages/blog`.
 
 ## Contents
 
-- `src/pages/`: home, status, scoreboard, architecture, API, configuration, install, migration and the blog.
+- `src/pages/`: home, status, scoreboard, benchmarks, conformance, playground, architecture, API, configuration, install, migration and the blog.
 - `src/pages/blog/`: dated posts, emitted to the NewsML-G2 feed.
-- `src/data/`: contract metadata, runtime matrix and the reference scoreboard.
+- `src/data/`: contract metadata, runtime matrix, the reference scoreboard and the visual conformance receipt (`conformance.json`, a copy of the logifos-rs receipt under `benchmarks/sota/results/`).
 - `src/components/`, `src/layouts/`, `src/styles/`: shared chrome and styles.
 - `tools/`, `scripts/`, `tests/`: the offline build, contract and conformance checks.
 
