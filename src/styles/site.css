@@ -110,6 +110,10 @@ pre code { overflow-wrap: normal; }
 .playground-actions button:disabled { opacity: 0.5; cursor: default; }
 .compare-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; margin-block: 1.25rem; }
 .compare-meta { font-size: 0.9rem; overflow-wrap: anywhere; }
+.playground-output svg.explorer { display: block; outline: none; }
+.playground-output svg.explorer:focus-visible { outline: 2px solid var(--link); outline-offset: 0.4rem; }
+.playground-output svg.explorer [data-logifos-node] path { opacity: 0.25; transition: opacity 0.12s; }
+.playground-output svg.explorer [data-logifos-active] path { opacity: 1; fill: var(--link); }
 @media (max-width: 48rem) { .playground-grid, .compare-grid { grid-template-columns: 1fr; } }
 
 @media (max-width: 38rem) {

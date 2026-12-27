@@ -84,6 +84,9 @@ assert.match(installText, /npm ci/);
 assert.match(installText, /npm run check:contracts/);
 assert.ok(pages.get('install.html').ids.includes('bindings'), 'install.html: missing bindings');
 assert.ok(pages.get('install.html').ids.includes('cli'), 'install.html: missing cli');
+const playgroundText = visible({ childNodes: pages.get('playground.html').nodes });
+assert.match(playgroundText, /Explorer keys on the focused formula: ← and → move between siblings, ↑ goes to the parent, ↓ to the first child, Home to the root, Space speaks the subtree/);
+assert.ok(pages.get('playground.html').ids.includes('playground-explorer-status'), 'playground.html: missing explorer status');
 const matrix = pages.get('status.html').nodes.find((node) => node.tagName === 'table');
 for (const label of ['Released version', 'Install', 'Transport', 'Output']) {
   assert.ok(descendants(matrix).some((node) => node.tagName === 'th' && visible(node) === label), `runtime matrix: missing ${label}`);
