@@ -2,11 +2,11 @@
 import Site from '../layouts/Site.astro';
 import StatusNotice from '../components/StatusNotice.astro';
 ---
-<Site title="Playground" description="Try the Logifos math formula engine in the browser: MathML source in, deterministic SVG out, with the render options and typed refusals." page="playground">
+<Site title="Playground" description="Try the Logifos math formula engine in the browser: MathML or LaTeX source in, deterministic SVG out, with the render options, the render receipt, the keyboard explorer and typed refusals." page="playground">
   <section class="opening" aria-labelledby="title">
     <p class="kicker">Playground / the engine in this page</p>
-    <h1 id="title">MathML in.<br />SVG out.</h1>
-    <p class="introduction">This page runs the Logifos engine as its receipt-pinned WebAssembly artifact: the browser verifies the artifact before executing it, renders the MathML source you type with a caller-supplied font, and shows the typed refusal when it cannot.</p>
+    <h1 id="title">Formula in.<br />SVG out.</h1>
+    <p class="introduction">This page runs the Logifos engine as its receipt-pinned WebAssembly artifact: the browser verifies the artifact before executing it, renders the MathML or LaTeX source you type with a caller-supplied font, returns the receipt that names what produced the document, and shows the typed refusal when it cannot.</p>
     <StatusNotice />
   </section>
   <section id="playground" aria-labelledby="playground-title">
@@ -14,9 +14,15 @@ import StatusNotice from '../components/StatusNotice.astro';
     <p id="playground-status" role="status" aria-live="polite">Loading the engine artifact and the font…</p>
     <div class="playground-grid">
       <div class="playground-input">
-        <label for="playground-source">MathML source</label>
+        <label for="playground-source" id="playground-source-label">MathML source</label>
         <textarea id="playground-source" rows="10" spellcheck="false" autocomplete="off"></textarea>
         <div class="playground-controls">
+          <label for="playground-notation">Notation
+            <select id="playground-notation">
+              <option value="mathml" selected>MathML</option>
+              <option value="latex">LaTeX</option>
+            </select>
+          </label>
           <label for="playground-preset">Preset
             <select id="playground-preset">
               <option value="quadratic">Quadratic formula</option>
@@ -45,10 +51,11 @@ import StatusNotice from '../components/StatusNotice.astro';
               <option value="mathml">MathML</option>
               <option value="latex" selected>LaTeX</option>
               <option value="speech">Speech</option>
+              <option value="speech-ssml">Speech (SSML)</option>
             </select>
           </label>
           <label class="playground-check"><input id="playground-iso" type="checkbox" /> ISO 80000 spacing</label>
-          <label class="playground-check"><input id="playground-compare" type="checkbox" /> Compare with MathJax</label>
+          <label class="playground-check" id="playground-compare-label" title="MathJax's bundle here reads MathML only"><input id="playground-compare" type="checkbox" /> Compare with MathJax</label>
           <label class="playground-check"><input id="playground-explorer" type="checkbox" /> Explorer</label>
           <button id="playground-render" type="button" disabled>Render</button>
         </div>
@@ -58,17 +65,22 @@ import StatusNotice from '../components/StatusNotice.astro';
         <div id="playground-output" class="playground-output"></div>
         <p id="playground-error" class="playground-error" hidden></p>
         <p id="playground-explorer-status" class="compare-meta" role="status" aria-live="polite" hidden></p>
-        <p id="playground-explorer-keys" class="compare-meta" hidden>Explorer keys on the focused formula: <code>←</code> and <code>→</code> move between siblings, <code>↑</code> goes to the parent, <code>↓</code> to the first child, <code>Home</code> to the root, <code>Space</code> speaks the subtree (where the browser has a speech voice), <code>Esc</code> leaves the formula. The current subtree keeps its full ink in the link colour; the rest of the glyphs are dimmed. The Explorer renders with the engine's SSML speech as the alt text, whatever the Alt text menu says.</p>
+        <p id="playground-explorer-keys" class="compare-meta" hidden>Explorer keys on the focused formula: <code>←</code> and <code>→</code> move between siblings, <code>↑</code> goes to the parent, <code>↓</code> to the first child, <code>Home</code> to the root, <code>Space</code> speaks the subtree (where the browser has a speech voice), <code>Esc</code> leaves the formula. The current subtree keeps its full ink in the highlight colour; the rest of the glyphs are dimmed. The Explorer renders with the engine's SSML speech as the alt text, whatever the Alt text menu says.</p>
         <div class="playground-actions">
           <button id="playground-copy-svg" type="button" disabled>Copy SVG</button>
           <button id="playground-copy-source" type="button">Copy MathML</button>
+          <button id="playground-copy-receipt" type="button" disabled>Copy receipt</button>
+          <button id="playground-verify" type="button" disabled>Verify receipt</button>
+          <button id="playground-tamper" type="button" disabled>Tamper and verify</button>
         </div>
+        <p id="playground-receipt" class="compare-meta" hidden></p>
+        <p id="playground-verify-status" class="compare-meta" role="status" aria-live="polite" hidden></p>
       </div>
     </div>
   </section>
   <section id="compare" aria-labelledby="compare-title" hidden>
     <h2 id="compare-title">Side by side with MathJax 4</h2>
-    <p>The same MathML rendered twice: Logifos through the receipt-pinned WASM artifact with STIX Two Math as its caller font, and MathJax 4.1.3 through its <code>mml-svg</code> component, bundled into this site from the npm package and loaded only when you turn the comparison on. The display mode is shared; the font size, colour and design options apply to Logifos only, because MathJax brings its own fonts and spacing. Each size is the UTF-8 byte length of the <code>&lt;svg&gt;</code> element alone.</p>
+    <p>The same MathML rendered twice: Logifos through the receipt-pinned WASM artifact with STIX Two Math as its caller font, and MathJax 4.1.3 through its <code>mml-svg</code> component, bundled into this site from the npm package and loaded only when you turn the comparison on. The display mode is shared; the font size, colour and design options apply to Logifos only, because MathJax brings its own fonts and spacing. Each size is the UTF-8 byte length of the <code>&lt;svg&gt;</code> element alone. The comparison reads MathML only: switch the notation back to MathML to compare a LaTeX preset's rendering.</p>
     <div class="compare-grid">
       <div>
         <h3>Logifos</h3>
@@ -88,36 +100,41 @@ import StatusNotice from '../components/StatusNotice.astro';
   <section id="how" aria-labelledby="how-title">
     <h2 id="how-title">What this page does</h2>
     <ul>
-      <li>It loads the npm package's browser entry (<code>logifos/browser</code>, 0.1.36) and verifies the receipt-pinned WASM artifact from jsDelivr before executing it.</li>
+      <li>It loads the npm package's browser entry (<code>logifos/browser</code>, 0.1.37) and verifies the receipt-pinned WASM artifact from jsDelivr before executing it.</li>
       <li>The font is STIX Two Math (OFL) from the pinned google/fonts revision, checked by SHA-256.</li>
-      <li>Each render is one <code>renderMathml</code> call — <code>parse</code> then <code>render</code> over the same wire boundary the Ruby, Python and TypeScript runtimes use — with the wire's own options: <code>display</code>, <code>font_size_px</code>, <code>color</code>, <code>design.alt_text</code> and <code>design.spacing.profile</code>.</li>
+      <li>Each render is one <code>renderMathml</code> or <code>renderLatex</code> call — <code>parse</code> in the chosen notation (LaTeX converts through plurimath's boundary, logifos-rs#238), then <code>render</code> over the same wire boundary the Ruby, Python and TypeScript runtimes use — with the wire's own options: <code>display</code>, <code>font_size_px</code>, <code>color</code>, <code>design.alt_text</code> and <code>design.spacing.profile</code>.</li>
+      <li>The receipt under the result is what the engine returned beside the SVG (logifos-rs#267): the document's SHA-256, the engine version, the faces drawn on with their proven hashes and the contract identity. <strong>Verify receipt</strong> re-hashes the document in the browser through the runtime's <code>verifyReceipt</code>; <strong>Tamper and verify</strong> adds one byte first and shows the mismatch — a changed document never verifies.</li>
       <li>A refusal shows its typed code, stage and JSON path.</li>
-      <li>The Explorer mode renders with <code>design.explorer</code> and <code>design.alt_text: "speech-ssml"</code>: the engine groups the glyph layer per Formula node (<code>&lt;g data-logifos-node="n/0/…"&gt;</code>, the same paths as the SSML <code>&lt;mark&gt;</code> names), and the page's cursor walks those groups with the arrow keys — highlighting the current subtree, announcing its words in the live region and, on <code>Space</code>, through the browser's speech synthesis. Nothing of this runs with the mode off; the emission is unchanged.</li>
-      <li>The comparison renders the same source and display mode through MathJax 4.1.3's <code>mml-svg</code> component, served from this site's own bundle (no CDN script); MathJax's fonts, spacing and output are its own.</li>
+      <li>The Explorer mode renders with <code>design.explorer</code> and <code>design.alt_text: "speech-ssml"</code>: the engine groups the glyph layer per Formula node (<code>&lt;g data-logifos-node="n/0/…"&gt;</code>, the same paths as the SSML <code>&lt;mark&gt;</code> names), and the page mounts the package's <code>logifos/explorer</code> module on the result — the cursor walks those groups with the arrow keys, highlights the current subtree, announces its words in the live region and, on <code>Space</code>, through the browser's speech synthesis. Nothing of this runs with the mode off; the emission is unchanged.</li>
+      <li>The comparison renders the same MathML source and display mode through MathJax 4.1.3's <code>mml-svg</code> component, served from this site's own bundle (no CDN script); MathJax's fonts, spacing and output are its own.</li>
     </ul>
-    <p><a href="/api.html#operations">The wire contract →</a> · <a href="/configuration.html">The design surface →</a></p>
+    <p><a href="/api.html#operations">The wire contract →</a> · <a href="/configuration.html">The design surface →</a> · <a href="/accessibility.html">Accessibility →</a></p>
   </section>
 </Site>
 
 <script>
-  import { initialize, LogifosError } from 'logifos/browser';
+  import { initialize, LogifosError, svgSha256, verifyReceipt } from 'logifos/browser';
+  import { mountExplorer } from 'logifos/explorer';
   import mathjaxUrl from 'mathjax/mml-svg.js?url';
 
   // The pinned artifact (the npm package carries the same version) and the
   // pinned STIX Two Math TTF from google/fonts (corpus/fonts.json revision).
-  const ARTIFACT_URL = 'https://cdn.jsdelivr.net/npm/logifos@0.1.36/vendor/logifos-wasm/';
+  const ARTIFACT_URL = 'https://cdn.jsdelivr.net/npm/logifos@0.1.37/vendor/logifos-wasm/';
   const FONT_URL = 'https://raw.githubusercontent.com/google/fonts/823468bd7825152bce2b8fd2cf740432ad2fce8d/ofl/stixtwomath/STIXTwoMath-Regular.ttf';
   const FONT_SHA256 = '562551b15b836e6e01d1b7350909baf3c8c8d83260c1190fbf4544333e6936de';
 
+  // The same six formulas in each notation; LaTeX converts through
+  // plurimath's boundary into the same Formula model the MathML spells.
   const presets = {
-    quadratic: `<math xmlns="http://www.w3.org/1998/Math/MathML">
+    mathml: {
+      quadratic: `<math xmlns="http://www.w3.org/1998/Math/MathML">
   <mi>x</mi><mo>=</mo>
   <mfrac>
     <mrow><mo>-</mo><mi>b</mi><mo>±</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>-</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></msqrt></mrow>
     <mrow><mn>2</mn><mi>a</mi></mrow>
   </mfrac>
 </math>`,
-    sum: `<math xmlns="http://www.w3.org/1998/Math/MathML">
+      sum: `<math xmlns="http://www.w3.org/1998/Math/MathML">
   <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
   <msup><mi>k</mi><mn>2</mn></msup>
   <mo>=</mo>
@@ -126,7 +143,7 @@ import StatusNotice from '../components/StatusNotice.astro';
     <mn>6</mn>
   </mfrac>
 </math>`,
-    matrix: `<math xmlns="http://www.w3.org/1998/Math/MathML">
+      matrix: `<math xmlns="http://www.w3.org/1998/Math/MathML">
   <mrow>
     <mo>(</mo>
     <mtable>
@@ -136,14 +153,14 @@ import StatusNotice from '../components/StatusNotice.astro';
     <mo>)</mo>
   </mrow>
 </math>`,
-    integral: `<math xmlns="http://www.w3.org/1998/Math/MathML">
+      integral: `<math xmlns="http://www.w3.org/1998/Math/MathML">
   <mrow>
     <msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup>
     <msup><mi>e</mi><mrow><mo>-</mo><mi>x</mi></mrow></msup>
     <mi>d</mi><mi>x</mi><mo>=</mo><mn>1</mn>
   </mrow>
 </math>`,
-    cases: `<math xmlns="http://www.w3.org/1998/Math/MathML">
+      cases: `<math xmlns="http://www.w3.org/1998/Math/MathML">
   <mrow>
     <mo>{</mo>
     <mtable columnalign="left">
@@ -152,11 +169,22 @@ import StatusNotice from '../components/StatusNotice.astro';
     </mtable>
   </mrow>
 </math>`,
-    simple: '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>+</mo><mn>1</mn></math>',
+      simple: '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>+</mo><mn>1</mn></math>',
+    },
+    latex: {
+      quadratic: 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}',
+      sum: '\\sum_{k=1}^{n} k^2 = \\frac{n(n+1)(2n+1)}{6}',
+      matrix: '\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}',
+      integral: '\\int_0^\\infty e^{-x} \\, dx = 1',
+      cases: 'f(x) = \\begin{cases} x & x \\geq 0 \\\\ -x & x < 0 \\end{cases}',
+      simple: 'x + 1',
+    },
   };
 
   const byId = (id) => document.getElementById(id);
   const source = byId('playground-source');
+  const sourceLabel = byId('playground-source-label');
+  const notation = byId('playground-notation');
   const preset = byId('playground-preset');
   const display = byId('playground-display');
   const size = byId('playground-size');
@@ -169,7 +197,13 @@ import StatusNotice from '../components/StatusNotice.astro';
   const status = byId('playground-status');
   const copySvg = byId('playground-copy-svg');
   const copySource = byId('playground-copy-source');
+  const copyReceipt = byId('playground-copy-receipt');
+  const verifyButton = byId('playground-verify');
+  const tamperButton = byId('playground-tamper');
+  const receiptLine = byId('playground-receipt');
+  const verifyStatus = byId('playground-verify-status');
   const compare = byId('playground-compare');
+  const compareLabel = byId('playground-compare-label');
   const explorer = byId('playground-explorer');
   const explorerStatus = byId('playground-explorer-status');
   const explorerKeys = byId('playground-explorer-keys');
@@ -180,6 +214,8 @@ import StatusNotice from '../components/StatusNotice.astro';
   const compareMathjax = byId('compare-mathjax');
   const compareMathjaxMeta = byId('compare-mathjax-meta');
   const compareMathjaxError = byId('compare-mathjax-error');
+
+  const notationName = () => (notation.value === 'latex' ? 'LaTeX' : 'MathML');
 
   // MathJax 4's combined mml-svg component (MathML input, SVG output, its own
   // fonts), bundled from the npm package and loaded only on the first
@@ -215,8 +251,18 @@ import StatusNotice from '../components/StatusNotice.astro';
     return desc ? desc.textContent : '';
   }
 
+  const short = (digest) => `${digest.slice(0, 16)}…`;
+
+  function receiptText(receipt) {
+    return `Receipt: svg_sha256 ${receipt.svg_sha256} · engine ${receipt.engine_version} · ` +
+      receipt.fonts
+        .map((font) => `${font.id} ${font.sha256.slice(0, 12)}… face ${font.face_index}`)
+        .join(', ') +
+      ` · contract ${receipt.formula_contract.revision.slice(0, 12)}`;
+  }
+
   // The comparison: the Logifos result (or its refusal) beside MathJax's
-  // render of the same source and display mode, each with its SVG's byte
+  // render of the same MathML and display mode, each with its SVG's byte
   // size; the Logifos alt text and receipt sit under its panel.
   async function renderCompare(result) {
     if (result) {
@@ -227,14 +273,7 @@ import StatusNotice from '../components/StatusNotice.astro';
         (explorer.checked
           ? ' · alt text (speech-ssml): one <mark> per node path'
           : desc ? ` · alt text (${altText.value}): ${desc}` : ' · no alt text');
-      const receipt = result.receipt;
-      compareLogifosReceipt.textContent = receipt
-        ? `Receipt: svg_sha256 ${receipt.svg_sha256} · engine ${receipt.engine_version} · ` +
-          receipt.fonts
-            .map((font) => `${font.id} ${font.sha256.slice(0, 12)}… face ${font.face_index}`)
-            .join(', ') +
-          ` · contract ${receipt.formula_contract.revision.slice(0, 12)}`
-        : 'Receipt: the shipped runtime returned none.';
+      compareLogifosReceipt.textContent = receiptText(result.receipt);
     } else {
       compareLogifos.replaceChildren();
       compareLogifosMeta.textContent = 'Logifos refused this source (the typed refusal is above).';
@@ -263,8 +302,8 @@ import StatusNotice from '../components/StatusNotice.astro';
   let fontBytes = null;
   let booted = false;
   let lastSvg = '';
-
-  source.value = presets[preset.value];
+  let lastResult = null;
+  let explorerController = null;
 
   function showError(message) {
     output.replaceChildren();
@@ -273,111 +312,19 @@ import StatusNotice from '../components/StatusNotice.astro';
     errorBox.hidden = false;
   }
 
-  // The Explorer (logifos-rs#266): the render's node groups are the cursor's
-  // tree — <g data-logifos-node="n/0/…"> nested by path prefix, a subtree's
-  // glyphs one group — and the SSML alt text's <mark name="…"/> at every
-  // node's first word gives each path its reading. A node's own words are the
-  // text up to the next mark; its subtree's words are its descendants' too.
-  function speechSegments(svg) {
-    const desc = svg.querySelector('desc');
-    const parsed = new DOMParser().parseFromString(desc ? desc.textContent : '', 'application/xml');
-    if (parsed.getElementsByTagName('parsererror').length) return new Map();
-    const segments = new Map();
-    let current = null;
-    const walk = (node) => {
-      for (const child of node.childNodes) {
-        if (child.nodeType === 3) {
-          if (current !== null) segments.set(current, segments.get(current) + child.nodeValue);
-        } else if (child.localName === 'mark') {
-          current = child.getAttribute('name');
-          if (!segments.has(current)) segments.set(current, '');
-        } else if (child.localName !== 'break') {
-          walk(child);
-        }
-      }
-    };
-    walk(parsed.documentElement);
-    for (const [path, text] of segments) segments.set(path, text.replace(/\s+/g, ' ').trim());
-    return segments;
+  function clearReceipt() {
+    lastResult = null;
+    receiptLine.hidden = true;
+    verifyStatus.hidden = true;
+    for (const button of [copyReceipt, verifyButton, tamperButton]) button.disabled = true;
   }
 
-  function subtreeSpeech(segments, path) {
-    const words = [];
-    for (const [nodePath, text] of segments) {
-      if ((nodePath === path || nodePath.startsWith(`${path}/`)) && text) words.push(text);
-    }
-    return words.join(' ');
-  }
-
-  const nodeGroups = (group) =>
-    Array.from(group.children).filter((child) => child.hasAttribute('data-logifos-node'));
-  const isNode = (node) => node !== null && node.nodeType === 1 && node.hasAttribute('data-logifos-node');
-
-  function mountExplorer(svg) {
-    explorerKeys.hidden = false;
-    const root = svg.querySelector('g[data-logifos-node="n"]');
-    if (!root) {
-      explorerStatus.textContent = 'The engine returned no node groups for this formula.';
-      explorerStatus.hidden = false;
-      return;
-    }
-    const segments = speechSegments(svg);
-    svg.classList.add('explorer');
-    svg.setAttribute('tabindex', '0');
-    svg.setAttribute('aria-label', 'Formula explorer: the arrow keys move between nodes, Space speaks the current subtree');
-    let current = root;
-    const reading = () => subtreeSpeech(segments, current.getAttribute('data-logifos-node'));
-    const show = () => {
-      for (const group of svg.querySelectorAll('[data-logifos-active]')) group.removeAttribute('data-logifos-active');
-      current.setAttribute('data-logifos-active', '');
-      const path = current.getAttribute('data-logifos-node');
-      const words = reading();
-      explorerStatus.hidden = false;
-      explorerStatus.textContent = words ? `Node ${path}: ${words}` : `Node ${path}: no reading`;
-    };
-    const siblings = () => (isNode(current.parentNode) ? nodeGroups(current.parentNode) : [current]);
-    const moves = {
-      ArrowRight: () => {
-        const list = siblings();
-        current = list[Math.min(list.indexOf(current) + 1, list.length - 1)];
-      },
-      ArrowLeft: () => {
-        const list = siblings();
-        current = list[Math.max(list.indexOf(current) - 1, 0)];
-      },
-      ArrowDown: () => {
-        const first = nodeGroups(current)[0];
-        if (first) current = first;
-      },
-      ArrowUp: () => {
-        if (isNode(current.parentNode)) current = current.parentNode;
-      },
-      Home: () => {
-        current = root;
-      },
-    };
-    svg.addEventListener('keydown', (event) => {
-      if (event.key === ' ' || event.key === 'Enter') {
-        event.preventDefault();
-        const words = reading();
-        if (words && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          window.speechSynthesis.speak(new SpeechSynthesisUtterance(words));
-        }
-        return;
-      }
-      if (event.key === 'Escape') {
-        svg.blur();
-        return;
-      }
-      const move = moves[event.key];
-      if (!move) return;
-      event.preventDefault();
-      move();
-      show();
-    });
-    svg.addEventListener('focus', show);
-    show();
+  function showReceipt(result) {
+    lastResult = result;
+    receiptLine.textContent = receiptText(result.receipt);
+    receiptLine.hidden = false;
+    verifyStatus.hidden = true;
+    for (const button of [copyReceipt, verifyButton, tamperButton]) button.disabled = false;
   }
 
   async function render() {
@@ -396,22 +343,30 @@ import StatusNotice from '../components/StatusNotice.astro';
     errorBox.hidden = true;
     explorerStatus.hidden = true;
     explorerKeys.hidden = !explorer.checked;
+    explorerController?.destroy();
+    explorerController = null;
+    clearReceipt();
     try {
       const started = performance.now();
-      const result = await runtime.renderMathml(source.value, options);
+      const result = notation.value === 'latex'
+        ? await runtime.renderLatex(source.value, options)
+        : await runtime.renderMathml(source.value, options);
       const elapsed = Math.round(performance.now() - started);
       lastSvg = result.svg;
       copySvg.disabled = false;
       output.innerHTML = result.svg;
-      status.textContent = `Rendered ${result.svg.length.toLocaleString('en-US')} bytes of SVG in ${elapsed} ms.`;
-      if (explorer.checked) mountExplorer(output.querySelector('svg'));
+      status.textContent = `Rendered ${result.svg.length.toLocaleString('en-US')} bytes of SVG from ${notationName()} in ${elapsed} ms.`;
+      showReceipt(result);
+      if (explorer.checked) {
+        explorerController = mountExplorer(output.querySelector('svg'), { liveRegion: explorerStatus });
+      }
       if (compare.checked) await renderCompare(result);
     } catch (error) {
       lastSvg = '';
       copySvg.disabled = true;
       if (error instanceof LogifosError) {
         showError(`Refused: ${error.code} at ${error.stage} (${error.path}): ${error.message}`);
-        status.textContent = 'The engine refused this request.';
+        status.textContent = `The engine refused this ${notationName()} request.`;
       } else {
         showError(String(error && error.message ? error.message : error));
         status.textContent = 'The request failed.';
@@ -438,8 +393,26 @@ import StatusNotice from '../components/StatusNotice.astro';
     }
   }
 
+  function applyNotation() {
+    const latex = notation.value === 'latex';
+    source.value = presets[notation.value][preset.value];
+    sourceLabel.textContent = latex ? 'LaTeX source' : 'MathML source';
+    copySource.textContent = latex ? 'Copy LaTeX' : 'Copy MathML';
+    // The bundled MathJax reads MathML only: the comparison stays off for LaTeX.
+    compare.disabled = latex;
+    compareLabel.style.opacity = latex ? '0.5' : '';
+    if (latex) {
+      compare.checked = false;
+      compareSection.hidden = true;
+    }
+  }
+
+  notation.addEventListener('change', () => {
+    applyNotation();
+    void render();
+  });
   preset.addEventListener('change', () => {
-    source.value = presets[preset.value];
+    source.value = presets[notation.value][preset.value];
     void render();
   });
   renderButton.addEventListener('click', () => void render());
@@ -456,18 +429,34 @@ import StatusNotice from '../components/StatusNotice.astro';
     compareSection.hidden = !compare.checked;
     if (compare.checked) void render();
   });
-  copySvg.addEventListener('click', () => {
-    navigator.clipboard.writeText(lastSvg).then(
-      () => { status.textContent = 'Copied the SVG to the clipboard.'; },
-      (error) => showError(String(error && error.message ? error.message : error)),
-    );
+  const copy = (text, message) => navigator.clipboard.writeText(text).then(
+    () => { status.textContent = message; },
+    (error) => showError(String(error && error.message ? error.message : error)),
+  );
+  copySvg.addEventListener('click', () => copy(lastSvg, 'Copied the SVG to the clipboard.'));
+  copySource.addEventListener('click', () => copy(source.value, `Copied the ${notationName()} source to the clipboard.`));
+  copyReceipt.addEventListener('click', () => {
+    if (lastResult) copy(JSON.stringify(lastResult.receipt, null, 2), 'Copied the receipt to the clipboard.');
   });
-  copySource.addEventListener('click', () => {
-    navigator.clipboard.writeText(source.value).then(
-      () => { status.textContent = 'Copied the MathML source to the clipboard.'; },
-      (error) => showError(String(error && error.message ? error.message : error)),
-    );
+  verifyButton.addEventListener('click', async () => {
+    if (!lastResult) return;
+    const verified = await verifyReceipt(lastResult);
+    verifyStatus.hidden = false;
+    verifyStatus.textContent = verified
+      ? `Verified in this browser: the document's SHA-256 is the receipt's svg_sha256 (${short(lastResult.receipt.svg_sha256)}).`
+      : 'Mismatch: the document in the panel no longer hashes to the receipt.';
+  });
+  tamperButton.addEventListener('click', async () => {
+    if (!lastResult) return;
+    const tampered = { svg: `${lastResult.svg} `, receipt: lastResult.receipt };
+    const verified = await verifyReceipt(tampered);
+    const digest = await svgSha256(tampered.svg);
+    verifyStatus.hidden = false;
+    verifyStatus.textContent = verified
+      ? 'Verified: unexpected — the changed document still matched.'
+      : `Mismatch: with one byte added the document hashes to ${short(digest)}, and the receipt names ${short(lastResult.receipt.svg_sha256)} — a changed document never verifies.`;
   });
 
+  applyNotation();
   void boot();
 </script>
