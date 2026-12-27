@@ -134,4 +134,57 @@ describe("NewsML-G2 spoke emission", () => {
     const postHtml = readFileSync(join("dist", "blog", "2026-12-09-introducing-logifos.html"), "utf8");
     assert.match(postHtml, /math formula engine/i);
   });
+
+  it("folds the Logifos 0.1 release-notes posts into the digest and redirects each old URL to its anchor", async () => {
+    // A per-version post folded into a digest moves to src/content/blog-archive/
+    // — outside the blog glob, so it stops building, listing and feeding. Its
+    // published URL is still forever: every archived post must redirect to an
+    // anchor the digest carries, the built stub must keep the fragment, and the
+    // listing and sitemap must no longer name it.
+    const { default: astroConfig } = await import("../astro.config.mjs");
+    const redirects = astroConfig.redirects ?? {};
+    const archiveDir = "src/content/blog-archive";
+    const archived = readdirSync(archiveDir)
+      .filter((name) => DATED_POST_RE.test(name))
+      .sort();
+    assert.ok(archived.length > 0, "expected archived posts in src/content/blog-archive");
+
+    const live = new Set(readdirSync(POSTS_DIR));
+    const blogHtml = readFileSync(join("dist", "blog.html"), "utf8");
+    const sitemapXml = readFileSync(join("dist", "sitemap-0.xml"), "utf8");
+    for (const name of archived) {
+      const slug = name.replace(/\.(md|adoc)$/, "");
+      assert.ok(!live.has(name), `${name} is both live and in the blog directory`);
+      const target = redirects[`/blog/${slug}`];
+      assert.ok(target, `${name} has no redirect from /blog/${slug}`);
+      const [path, anchor] = target.split("#");
+      assert.ok(anchor, `${name} redirects without an anchor`);
+
+      const digestSlug = path.replace(/^\/blog\//, "");
+      const digestFile = join(POSTS_DIR, `${digestSlug}.md`);
+      assert.ok(existsSync(digestFile), `${name} redirects to a post that does not exist (${path})`);
+      assert.ok(
+        readFileSync(digestFile, "utf8").includes(`id="${anchor}"`),
+        `${digestFile} is missing id="${anchor}"`,
+      );
+
+      const digestHtml = readFileSync(join("dist", "blog", `${digestSlug}.html`), "utf8");
+      assert.ok(digestHtml.includes(`id="${anchor}"`), `built digest page is missing id="${anchor}"`);
+
+      const stubFile = join("dist", "blog", `${slug}.html`);
+      assert.ok(existsSync(stubFile), `missing built redirect stub dist/blog/${slug}.html`);
+      const stub = readFileSync(stubFile, "utf8");
+      assert.ok(
+        stub.includes(`<meta http-equiv="refresh" content="0;url=${target}">`),
+        `dist/blog/${slug}.html does not meta-refresh to ${target}`,
+      );
+      assert.ok(
+        stub.includes(`href="${target}"`),
+        `dist/blog/${slug}.html has no link carrying the anchor (${target})`,
+      );
+
+      assert.ok(!blogHtml.includes(`href="/blog/${slug}"`), `blog listing still links the folded post /blog/${slug}`);
+      assert.ok(!sitemapXml.includes(`/blog/${slug}<`), `sitemap still lists the folded post /blog/${slug}`);
+    }
+  });
 });
