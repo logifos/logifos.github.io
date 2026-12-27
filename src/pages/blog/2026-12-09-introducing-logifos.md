@@ -75,6 +75,25 @@ honest about font-dependent behavior — a glyph present in one and absent
 in the other becomes a refusal with the font named, rather than a
 rendering that works only by accident of the recorder's system.
 
+## What a case records
+
+A case in the suite is a YAML record whose input and desired outcomes are
+inline. The SVG is one outcome, not the only one: per grading font, the
+case records the deterministic SVG and the laid-out metrics — width,
+height and depth in CSS pixels — so a change that keeps the bytes but
+moves the box is still a diff. The payload schema is versioned
+(`logifos-testsuite/render/2`), and a case lists an outcome for every
+grading font that renders it, because fonts cover different glyph sets and
+the coverage gap is itself recorded rather than smoothed over.
+
+Verification is one command. `scripts/verify.sh` exits 0 when the freshly
+emitted tree matches the pinned YAML outcomes byte for byte — SVG and
+metrics per font — and every emitted render is represented in the stage
+definitions. A diff means the engine's rendering changed; the stage is then
+updated deliberately, with the engine change that justifies the diff, in a
+reviewed pull request. Conformance is therefore not a claim anyone has to
+take on trust: it is a script anyone can run against a checkout.
+
 ## Corpora from upstream, never redistributed
 
 The 17,898 cases are not the project's invention; they are harvested

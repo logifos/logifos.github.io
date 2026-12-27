@@ -32,6 +32,46 @@ field the document does not name keeps the font's own value.
 - **Canvas**: per-call padding and a background paint; **alternative text**:
   a MathML or TeX `<desc>` channel.
 
+The named preset is the ISO 80000-1 formula spacing: the binary and
+default/relational operator classes take the thin 3/18 em space, a unary
+prefix sign stays attached to its operand, and an authored `lspace`/`rspace`
+still wins over the preset.
+
+Alternative text has its own rule. The formula's MathML or TeX spelling is
+written into the SVG `<desc>` as escaped character data, and the root
+`<svg>` becomes an accessible image — `role="img"` with the same text as
+`aria-label`. A formula the chosen writer refuses fails the whole render as
+`UNSUPPORTED_ALT_TEXT`; alternative text is never silently dropped.
+
+## Units, and the one required field
+
+Two units carry the numbers, and both are typesetting conventions rather
+than engine inventions. One **em** is the call's `font_size_px`, and every
+`math_constants` value is in em. One **mu** is 1/18 em, the math unit LaTeX
+and the reference product share, and the operator class widths are in mu.
+
+The document also carries `version: 1`, and that is its only required
+field: a configuration without it, or with another value, refuses
+`INVALID_REQUEST` at `/options/design/version`, because a document that does
+not say which surface it addresses cannot be validated against one.
+
+## What the design refuses rather than ignores
+
+The surface is closed. An unknown constant name refuses `INVALID_REQUEST` at
+`/options/design/math_constants/<name>`, a non-boolean where a boolean belongs
+refuses at its own path, and each value is checked where it is used: a
+`math_constants` value must be a finite number within ±8 em, a spacing class
+width within ±18 mu, `canvas.padding_px` within [0, 4096]. Two spellings of
+one setting refuse as a conflict rather than silently overriding —
+`typography.axis_height_em` is the friendly alias of
+`math_constants.axis_height`, and naming both is an error.
+
+Reserved fields refuse `NOT_IMPLEMENTED` at their own paths instead of being
+accepted and ignored: `typography.capital_height_em` and
+`typography.italic_slant_deg` have no layout semantics yet, and
+`structures.group.adjustment_scale` needs a model-level carrier. A field that
+does nothing is worse than a field that refuses.
+
 ## Precedence and determinism
 
 The formula wins. An authored statement on the formula — a `movablelimits`
@@ -46,3 +86,32 @@ and the configuration page of this site. The three runtimes accept the design
 from their own configuration entrances: a Hash or YAML path in Ruby, a mapping
 or file path in Python, and the typed `Design` object or a JSON file in
 TypeScript.
+
+## The entrances, in each idiom
+
+The difference between the three entrances is the host language's idiom, not a
+second surface. Ruby takes a `Logifos::Config`, a Hash or a YAML path, read
+with the standard library's Psych and raising `Logifos::ConfigError` on an
+unknown field. Python takes a mapping or a configuration file path, read with
+the standard library's JSON and raising `logifos.ConfigError`. TypeScript takes
+the typed `Design` object or a JSON file — and because the `Design` type names
+all 51 constants, a misspelling there is a compile error rather than a
+runtime refusal.
+
+## Where the surface came from
+
+The design surface is the program deliverable of a parity program against a
+reference product whose typesetting knobs exist only inside a Windows editor:
+what that product exposes through dialogs, Logifos exposes as a file that
+travels with the request and renders headless. Every family of that program is
+shipped — typography and the script percents, the per-class spacing grid, the
+fraction defaults, the script toggles, the bracket extents, the matrix
+defaults, the stack and group carriers, the LaTeX alternative text and the
+growable-operator default.
+
+Deliberately out of scope, and recorded as such: the reference product's
+editor-only features — embedded equation data for round-trip editing, and the
+rectangle pixel-snap workaround — and per-document line spacing, because a
+single-formula renderer has no lines to space. Per-group carriers, the
+reference's per-editor-group scale and nudge, stay deferred until they have
+wire slots and a model-vocabulary decision.
