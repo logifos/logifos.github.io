@@ -151,9 +151,11 @@ def check_core(checkout, data):
                 target = target[part]
             ref_count += 1
     pins = json.loads(sources["payload_pins"])
-    for name in ("formula", "mathml_syntax"):
-        require(all(pins[name][key] is None for key in ("revision", "schema_path", "sha256")), f"{name}: payload pin changed; review unresolved-pin documentation")
-    require("The Rust facade implements ABI 1" in sources["guide"], "review the documented implementation status")
+    formula = pins["formula"]
+    require(all(formula.get(key) for key in ("origin", "revision", "schema_path", "sha256")), "formula: payload pin is incomplete; review the Formula contract pin documentation")
+    require(formula.get("status") == "pinned-in-logifos-model", "formula: payload pin status changed; review the Formula contract pin documentation")
+    require(pins["mathml_syntax"] is None, "mathml_syntax: payload pin changed; the engine has no syntax contract")
+    require("implements (ABI 1, schema 1)" in sources["guide"], "review the documented implementation status")
     return ref_count
 
 
@@ -169,7 +171,7 @@ def main():
         print(f"PASS: {links} immutable contract links, {versions} version references, 1 target request example")
         if args.core_checkout:
             refs = check_core(args.core_checkout, data)
-            print(f"PASS: 4 pinned core files, matching wire versions, {refs} internal schema references, 2 unresolved payload pins")
+            print(f"PASS: 4 pinned core files, matching wire versions, {refs} internal schema references, the pinned Formula contract, no syntax pin")
         else:
             print("Local consistency only; core file existence and schema references were not checked. Use --core-checkout PATH for that check.")
         print("Offline checks only; remote availability, engine behavior and release support are not verified.")
