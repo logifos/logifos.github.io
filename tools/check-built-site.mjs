@@ -17,7 +17,7 @@ function descendants(node) {
 
 const pages = new Map();
 const legalPages = ['privacy.html', 'terms.html'];
-const expectedPages = ['api.html', 'architecture.html', 'benchmarks.html', 'configuration.html', 'conformance.html', 'index.html', 'install.html', 'migration.html', 'playground.html', 'privacy.html', 'refusals.html', 'scoreboard.html', 'status.html', 'terms.html'];
+const expectedPages = ['accessibility.html', 'api.html', 'architecture.html', 'benchmarks.html', 'configuration.html', 'conformance.html', 'index.html', 'install.html', 'migration.html', 'playground.html', 'privacy.html', 'refusals.html', 'scoreboard.html', 'status.html', 'terms.html'];
 const navPages = expectedPages.filter((name) => name !== 'index.html' && !legalPages.includes(name));
 const filenames = (await readdir(root)).filter((name) => name.endsWith('.html') && name !== 'blog.html' && name !== '404.html').sort();
 assert.deepEqual(filenames, expectedPages, 'expected documentation pages');
@@ -87,6 +87,18 @@ assert.ok(pages.get('install.html').ids.includes('cli'), 'install.html: missing 
 const playgroundText = visible({ childNodes: pages.get('playground.html').nodes });
 assert.match(playgroundText, /Explorer keys on the focused formula: ← and → move between siblings, ↑ goes to the parent, ↓ to the first child, Home to the root, Space speaks the subtree/);
 assert.ok(pages.get('playground.html').ids.includes('playground-explorer-status'), 'playground.html: missing explorer status');
+assert.ok(pages.get('playground.html').ids.includes('playground-notation'), 'playground.html: missing the notation select');
+for (const id of ['playground-receipt', 'playground-verify', 'playground-tamper', 'playground-copy-receipt']) {
+  assert.ok(pages.get('playground.html').ids.includes(id), `playground.html: missing ${id}`);
+}
+assert.match(playgroundText, /Notation/);
+const accessibilityText = visible({ childNodes: pages.get('accessibility.html').nodes });
+assert.match(accessibilityText, /speech-ssml/);
+assert.match(accessibilityText, /logifos\/explorer/);
+assert.match(accessibilityText, /verifyReceipt/);
+for (const marker of ['alt-text', 'narration', 'ssml', 'node-groups', 'explorer', 'receipt']) {
+  assert.ok(pages.get('accessibility.html').ids.includes(marker), `accessibility.html: missing ${marker}`);
+}
 const matrix = pages.get('status.html').nodes.find((node) => node.tagName === 'table');
 for (const label of ['Released version', 'Install', 'Transport', 'Output']) {
   assert.ok(descendants(matrix).some((node) => node.tagName === 'th' && visible(node) === label), `runtime matrix: missing ${label}`);

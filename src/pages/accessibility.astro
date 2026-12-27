@@ -1,0 +1,105 @@
+---
+import Site from '../layouts/Site.astro';
+import StatusNotice from '../components/StatusNotice.astro';
+
+const altTexts = [
+  ['none (default)', '—', '—', 'Neither attribute is emitted.'],
+  ['mathml', 'The MathML spelling', 'The same text', 'The formula as MathML.'],
+  ['latex', 'The canonical LaTeX spelling', 'The same text', 'The formula as LaTeX.'],
+  ['speech', 'The spoken narration', 'The same text', 'Derived from the typed Formula model.'],
+  ['speech-ssml', 'The SSML document with a <mark> per node path', 'The plain narration of the same reading', 'The marks name the explorer\'s node groups (logifos-rs#265, #280).'],
+];
+---
+<Site title="Accessibility" description="Logifos accessibility: the accessible name and description, the spoken narration, SSML marks and node-scoped glyph groups, the keyboard explorer and the verifiable render receipt." page="accessibility">
+  <section class="opening" aria-labelledby="title">
+    <p class="kicker">Accessibility / speech, structure and provenance</p>
+    <h1 id="title">Readable by machine.<br />Audible by people.</h1>
+    <p class="introduction">Every render can be an accessible image: a typed narration in its <code>&lt;desc&gt;</code>, a plain accessible name, one addressable group per Formula node and a keyboard explorer over the rendered tree — and a receipt that proves what produced the document.</p>
+    <StatusNotice />
+  </section>
+
+  <section id="alt-text" aria-labelledby="alt-text-title">
+    <h2 id="alt-text-title">Alternative text and the accessible name</h2>
+    <p><code>design.alt_text</code> chooses what the SVG carries. With any value but <code>none</code> the root becomes an accessible image — <code>role="img"</code> — with <code>aria-label</code> as its accessible name and the text in a <code>&lt;desc&gt;</code> element (logifos-rs#236).</p>
+    <div class="table-scroll" role="region" aria-label="Alternative text values" tabindex="0">
+      <table>
+        <caption>What each alt_text value writes</caption>
+        <thead><tr><th scope="col">alt_text</th><th scope="col">&lt;desc&gt;</th><th scope="col">aria-label</th><th scope="col">Notes</th></tr></thead>
+        <tbody>
+          {altTexts.map(([value, desc, label, note]) => (
+            <tr><th scope="row"><code>{value}</code></th><td>{desc}</td><td>{label}</td><td>{note}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>Under <code>speech-ssml</code> the markup stays out of the accessible name: the <code>&lt;desc&gt;</code> carries the SSML document (the <code>&lt;mark&gt;</code> names the explorer reads), and <code>aria-label</code> is the plain narration of the same reading, so a screen reader announces words, not markup (logifos-rs#280). A formula the chosen writer refuses — or a reading with no audible content — fails the render as <code>UNSUPPORTED_ALT_TEXT</code>; alternative text is never silently dropped.</p>
+  </section>
+
+  <section id="narration" aria-labelledby="narration-title">
+    <h2 id="narration-title">The spoken narration</h2>
+    <p>The narration is derived from the typed Formula model, not from the glyphs (<code>logifos_model::speech</code>): operators read as words (<code>plus</code>, <code>equals</code>, <code>is less than</code>), fractions as "numerator over denominator", roots ("the square root of …"), scripts ("x squared", "a sub n"), limits ("… with n below"), tables ("a matrix with 2 rows and 2 columns: row 1: …"), stacks ("… over …"), string literals ("quote … quote") and enclosures ("boxed …"). Invisible operators are silent; phantoms and spaces are unspoken. The plain text is byte-deterministic for a formula.</p>
+  </section>
+
+  <section id="ssml" aria-labelledby="ssml-title">
+    <h2 id="ssml-title">SSML, marks and node paths</h2>
+    <p><code>alt_text: "speech-ssml"</code> renders the same narration as Speech Synthesis Markup Language (logifos-rs#265): the words inside <code>&lt;speak xmlns="http://www.w3.org/2001/10/synthesis" version="1.1" xml:lang="en"&gt;</code>, a <code>&lt;break time="200ms"/&gt;</code> after every relation and binary-operator word, and a <code>&lt;mark name="…"/&gt;</code> at every node's first word — named by the node's path in the Formula tree. The root is <code>n</code>; a child is its parent's path and its index over that node's children (<code>n/0</code>, <code>n/2/1</code>). Rate and pitch stay caller-side: no <code>&lt;prosody&gt;</code> is emitted.</p>
+    <p>A node's own words run from its <code>&lt;mark&gt;</code> to the next mark; a subtree's reading is the node's words followed by its descendants', in document order.</p>
+  </section>
+
+  <section id="node-groups" aria-labelledby="node-groups-title">
+    <h2 id="node-groups-title">Node-scoped glyph groups</h2>
+    <p><code>design.explorer: true</code> groups the glyph layer per Formula node (logifos-rs#266): each glyph sits in a <code>&lt;g data-logifos-node="…"&gt;</code> group named by the same path the SSML marks use, and the groups nest by path prefix, so a subtree's glyphs are one group to address and highlight. A stretched surd, fence or bevelled solidus belongs to the construct's own node. With the flag absent the glyph layer is the flat list of <code>&lt;path&gt;</code> elements and the document is byte-identical to a render without it.</p>
+  </section>
+
+  <section id="explorer" aria-labelledby="explorer-title">
+    <h2 id="explorer-title">The keyboard explorer</h2>
+    <p>The npm package ships the explorer the <a href="/playground.html">playground</a> runs (logifos-ts#62): <code>logifos/explorer</code> mounts on a render made with <code>design.explorer</code> and <code>design.alt_text: "speech-ssml"</code>.</p>
+    <pre><code>{`import { mountExplorer } from "logifos/explorer";
+
+const { svg } = await runtime.renderMathml(source, {
+  fonts: [{ id: "stix", bytes: font }],
+  design: { version: 1, explorer: true, alt_text: "speech-ssml" },
+});
+host.innerHTML = svg;
+const explorer = mountExplorer(host.querySelector("svg"), { liveRegion });
+// ←/→ siblings · ↑ parent · ↓ first child · Home root · Space speaks · Esc leaves`}</code></pre>
+    <div class="table-scroll" role="region" aria-label="Explorer keys" tabindex="0">
+      <table>
+        <caption>The keys, on the focused formula</caption>
+        <thead><tr><th scope="col">Key</th><th scope="col">Move</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>←</code> / <code>→</code></th><td>Previous and next sibling</td></tr>
+          <tr><th scope="row"><code>↑</code> / <code>↓</code></th><td>Parent and first child</td></tr>
+          <tr><th scope="row"><code>Home</code></th><td>The root, <code>n</code></td></tr>
+          <tr><th scope="row"><code>Space</code> / <code>Enter</code></th><td>Speak the current subtree through the browser's speech synthesis</td></tr>
+          <tr><th scope="row"><code>Esc</code></th><td>Leave the formula</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Every move announces <code>Node &lt;path&gt;: &lt;words&gt;</code> in a polite live region — pass <code>liveRegion</code>, or the module creates one beside the SVG and removes it on <code>destroy()</code>. The current subtree keeps its ink in the highlight colour while every other glyph dims (<code>--logifos-explorer-highlight</code> and <code>--logifos-explorer-dim</code> override the colours). <code>mountExplorer</code> returns a controller — <code>current</code>, <code>paths</code>, <code>move(key)</code>, <code>reading(path?)</code>, <code>focus()</code>, <code>destroy()</code> — and the pure helpers <code>speechSegments(descText)</code>, <code>subtreeSpeech(segments, path)</code> and <code>nodeTree(svg)</code> are exported for custom interfaces.</p>
+    <p><a href="/playground.html#playground">Try the Explorer on the playground →</a></p>
+  </section>
+
+  <section id="receipt" aria-labelledby="receipt-title">
+    <h2 id="receipt-title">Receipts and verification</h2>
+    <p>Every render returns a receipt beside the SVG (logifos-rs#267): <code>svg_sha256</code> over the document's UTF-8 bytes, <code>engine_version</code>, the <code>fonts</code> the layout drew on in fallback order (each <code>id</code>, <code>sha256</code>, <code>face_index</code>) and the <code>formula_contract</code> identity. Equal inputs give equal receipts; a changed document never verifies.</p>
+    <div class="table-scroll" role="region" aria-label="Receipt verification per runtime" tabindex="0">
+      <table>
+        <caption>Verifying a document against its receipt</caption>
+        <thead><tr><th scope="col">Entrance</th><th scope="col">Call</th><th scope="col">Answer</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">TypeScript</th><td><code>await verifyReceipt(result)</code> · <code>await svgSha256(svg)</code></td><td><code>boolean</code> · lowercase hex digest (WebCrypto, browser and Node; logifos-ts#63)</td></tr>
+          <tr><th scope="row">Ruby</th><td><code>receipt.verify?(svg)</code></td><td><code>true</code> / <code>false</code> (logifos-ruby#123)</td></tr>
+          <tr><th scope="row">Python</th><td><code>receipt.verify(svg)</code></td><td><code>True</code> / <code>False</code> (logifos-py#61)</td></tr>
+          <tr><th scope="row">Command line</th><td><code>logifos verify document.svg receipt.json</code></td><td>exit 0 verified (prints the identity), 4 mismatch (both digests on standard error), 1 usage or a malformed receipt (logifos-rs#279)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The <a href="/playground.html#playground">playground</a> shows the receipt under every render: <strong>Verify receipt</strong> re-hashes the document in the browser, and <strong>Tamper and verify</strong> adds one byte first to show the mismatch.</p>
+  </section>
+
+  <section id="references" aria-labelledby="references-title">
+    <h2 id="references-title">References</h2>
+    <p><a href="/api.html#operations">The wire contract →</a> · <a href="/configuration.html#alt-text-explorer">The design surface →</a> · <a href="https://github.com/logifos/logifos-rs/blob/main/docs/CONFIG.adoc">docs/CONFIG.adoc: alt_text and explorer →</a></p>
+  </section>
+</Site>
