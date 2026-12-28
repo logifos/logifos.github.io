@@ -203,6 +203,15 @@ that 0.1.42 drops the stopgap: the vendored cross-build patches are
 rake-compiler-dock's own 4.1.0 set, and the smokes take the released
 interpreter from ruby/setup-ruby v1.350.0+.
 
+*Update, 2026-12-28:* 0.1.45 ships the Windows Ruby 4.1 binaries
+(logifos-ruby#117). magnus 0.9.4 is vendored with the upstream fix
+(matsadler/magnus b3a19f5d, "use rb_len_t for windows compatibility on
+Ruby 4.1"): the Ruby C API's length and index arguments are typed
+`rb_len_t`, `c_long` below 4.1. The cross-gem trains build 4.1.0 for the
+mingw hosts too, two `smoke-ruby-41-windows` jobs load the binary on
+RubyInstaller 4.1.0, and the CI matrix gains the windows-2025 Ruby 4.1
+leg. Ruby 4.1 on Windows runs the MRI extension like every other platform.
+
 ## What to adopt
 
 Install the current release of each runtime — the versions are listed
