@@ -32,10 +32,11 @@ const posts = Object.entries(modules)
   <section class="opening" aria-labelledby="title">
     <p class="kicker">Logifos / Blog</p>
     <h1 id="title">Project updates</h1>
-    <p class="introduction">Dated notes on Logifos site and repository updates. Also published as a <a href="/news-data/newsml.xml">NewsML-G2 feed</a>.</p>
+    <p class="introduction">Dated notes on Logifos site and repository updates.</p>
   </section>
   <section aria-labelledby="posts-title">
     <h2 id="posts-title">Posts</h2>
+    <p class="feed-links"><a href="/news-data/newsml.xml">NewsML-G2</a></p>
     <dl class="runtime-list">
       {posts.map((post) => (
         <div>
