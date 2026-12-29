@@ -25,6 +25,7 @@ const entrances = [
     <h2 id="document-title">The configuration document</h2>
     <p>Every field is optional. A field the configuration does not name keeps the font's own value, so an empty document renders byte-identical to no configuration at all.</p>
     <pre><code>{`version: 1
+# profile: mathjax                 # the MathJax 4 TeX layout preset (logifos-rs#284)
 math_constants:                    # any of the 51 OpenType MATH constants, in em
   fraction_rule_thickness: 0.08
   axis_height: 0.28
@@ -59,6 +60,10 @@ alt_text: speech                   # none | mathml | latex | speech | speech-ssm
     <p>Units follow the typesetting conventions: one <strong>em</strong> is the call's font size; one <strong>mu</strong> is 1/18 em.</p>
   </section>
 
+  <section id="profile" aria-labelledby="profile-title">
+    <h2 id="profile-title">The mathjax profile</h2>
+    <p><code>profile: "mathjax"</code> is a named preset that lays a formula out with MathJax 4's TeX rules where the design names no value of its own: the TeXBook atom-class row spacing table with MathJax's atom classes (an <code>mo</code> from the operator dictionary mapped to Ord/Op/Bin/Rel/Open/Close/Punct, a multi-character alphanumeric identifier such as <code>sin</code> an operator atom, the Bin/Rel adjustments), MathJax's TeX fraction geometry (<code>num1</code>/<code>num2</code>/<code>num3</code> and <code>denom1</code>/<code>denom2</code> shifts, the rule on the 0.25 em axis, 0.12 em nulldelimiterspace and 0.1 em padding), the 0.05 em script space and <code>axis_height</code> 0.25 em, and shared glyph outlines emitted once in <code>&lt;defs&gt;</code> and placed with <code>&lt;use&gt;</code>. Explicit fields still win. The CLI selects it with <code>--profile mathjax</code>. <a href="/conformance.html">The conformance receipt →</a></p>
+  </section>
   <section id="alt-text-explorer" aria-labelledby="alt-text-explorer-title">
     <h2 id="alt-text-explorer-title">Alternative text and the explorer</h2>
     <p><code>alt_text</code> writes the formula's MathML or LaTeX spelling, or its spoken narration, into the SVG <code>&lt;desc&gt;</code> and makes the root an accessible image (<code>role="img"</code> with the text as <code>aria-label</code>): <code>none</code>, <code>mathml</code>, <code>latex</code>, <code>speech</code> or <code>speech-ssml</code> — the last the narration as SSML with a <code>&lt;mark&gt;</code> at every node's first word, whose accessible name stays the plain narration. <code>explorer: true</code> groups the glyph layer per Formula node — <code>&lt;g data-logifos-node="n/0/…"&gt;</code>, the same paths as the SSML marks — so a keyboard explorer can address and highlight a subtree; the emission without it is byte-identical. <a href="/accessibility.html">The accessibility page →</a></p>
