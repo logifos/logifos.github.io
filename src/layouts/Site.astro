@@ -16,6 +16,9 @@ const { title, description, page } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title} — Logifos</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#162231" media="(prefers-color-scheme: dark)" />
     <script is:inline>
       (function () {
         try {

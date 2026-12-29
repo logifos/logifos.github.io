@@ -1,4 +1,5 @@
 id: logifos
+siteId: logifos-org
 name: Logifos
 base: https://www.logifos.org
 contentDir: src/pages/blog
