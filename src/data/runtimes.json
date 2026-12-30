@@ -4,7 +4,7 @@
     "name": "Rust",
     "package": "logifos",
     "repository": "logifos-rs",
-    "released": "0.1.11",
+    "released": "0.1.12",
     "install": "cargo add logifos",
     "development": "Rust 1.95 (workspace MSRV).",
     "transport": "Rust facade (logifos) through the shared JSON boundary",
