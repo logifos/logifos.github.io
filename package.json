@@ -19,6 +19,7 @@
     "test:contracts": "python3 tools/test-contract-links.py"
   },
   "devDependencies": {
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.4.14",
     "js-yaml": "^5.5.1",

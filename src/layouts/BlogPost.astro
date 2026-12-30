@@ -13,7 +13,7 @@ interface Props {
 const { frontmatter } = Astro.props;
 const authors = frontmatter.authors ?? [];
 ---
-<Site title={frontmatter.title} description={frontmatter.description} page="blog">
+<Site title={frontmatter.title} description={frontmatter.description} page="blog" type="article" article={{ datePublished: frontmatter.date }}>
   <article>
     <section class="opening" aria-labelledby="title">
       <p class="kicker">Blog / <time datetime={frontmatter.date}>{frontmatter.date}</time></p>
