@@ -28,7 +28,9 @@ const canonicalPath = Astro.url.pathname
   .replace(/\/index\.html$/, '/')
   .replace(/\.html$/, '');
 const canonicalURL = new URL(canonicalPath, site).href;
-const documentTitle = `${title} — Logifos`;
+// The home page's title already leads with the brand ("Logifos — …");
+// every other page reads "<page> — Logifos".
+const documentTitle = page === 'home' ? title : `${title} — Logifos`;
 
 const organization = {
   '@type': 'Organization',
