@@ -1,13 +1,65 @@
 ---
 import '../styles/site.css';
 
+interface ArticleMeta {
+  datePublished: string;
+}
+
 interface Props {
   title: string;
   description: string;
   page: 'home' | 'status' | 'scoreboard' | 'benchmarks' | 'conformance' | 'refusals' | 'playground' | 'architecture' | 'api' | 'configuration' | 'accessibility' | 'install' | 'migration' | 'blog' | 'privacy' | 'terms' | '404';
+  /** Error pages carry no canonical and stay out of the index. */
+  noindex?: boolean;
+  /** Open Graph object type; blog posts are articles. */
+  type?: 'website' | 'article';
+  /** Article metadata for the BlogPosting JSON-LD on blog posts. */
+  article?: ArticleMeta;
 }
 
-const { title, description, page } = Astro.props;
+const { title, description, page, noindex = false, type = 'website', article } = Astro.props;
+
+const SITE_URL = 'https://www.logifos.org';
+const site = Astro.site ?? SITE_URL;
+// The site builds extensionless pages (build.format: 'file'): `/status` is
+// served from `status.html` and `/blog/<slug>` from `blog/<slug>.html`, and
+// the sitemap lists them without a trailing slash. Match that shape exactly.
+const canonicalPath = Astro.url.pathname
+  .replace(/\/index\.html$/, '/')
+  .replace(/\.html$/, '');
+const canonicalURL = new URL(canonicalPath, site).href;
+const documentTitle = `${title} — Logifos`;
+
+const organization = {
+  '@type': 'Organization',
+  name: 'Logifos',
+  url: SITE_URL,
+};
+
+const websiteData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Logifos',
+  url: SITE_URL,
+  description: 'Logifos renders math formulas to deterministic SVG: a Rust engine with crates.io crates and Ruby, TypeScript and Python runtimes, a shared conformance testsuite and a public scoreboard.',
+});
+
+const articleData = article
+  ? JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: title,
+      description,
+      datePublished: article.datePublished,
+      url: canonicalURL,
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': canonicalURL,
+      },
+      author: organization,
+      publisher: organization,
+    })
+  : null;
 ---
 <!doctype html>
 <html lang="en">
@@ -15,7 +67,19 @@ const { title, description, page } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <title>{title} — Logifos</title>
+    <title>{documentTitle}</title>
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalURL} />}
+    <meta property="og:site_name" content="Logifos" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={documentTitle} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonicalURL} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={documentTitle} />
+    <meta name="twitter:description" content={description} />
+    <script type="application/ld+json" set:html={websiteData} />
+    {articleData && <script type="application/ld+json" set:html={articleData} />}
+    <link rel="alternate" type="application/rss+xml" title="Logifos blog" href="/rss.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#162231" media="(prefers-color-scheme: dark)" />

@@ -33,6 +33,31 @@ for (const filename of filenames) {
   for (const tag of ['h1', 'main', 'title']) {
     assert.equal(nodes.filter((node) => node.tagName === tag).length, 1, `${filename}: expected one ${tag}`);
   }
+  const head = nodes.find((node) => node.tagName === 'head');
+  assert.ok(head, `${filename}: missing head`);
+  const headNodes = descendants(head);
+  const headMeta = (key, value) => attributes(headNodes.find((node) => node.tagName === 'meta' && attributes(node)[key] === value) ?? {});
+  const expectedCanonical = filename === 'index.html'
+    ? 'https://www.logifos.org/'
+    : `https://www.logifos.org/${filename.replace(/\.html$/, '')}`;
+  const canonicalLinks = headNodes.filter((node) => node.tagName === 'link' && attributes(node).rel === 'canonical');
+  assert.equal(canonicalLinks.length, 1, `${filename}: expected one canonical link`);
+  assert.equal(attributes(canonicalLinks[0]).href, expectedCanonical, `${filename}: canonical`);
+  assert.equal(headMeta('property', 'og:url').content, expectedCanonical, `${filename}: og:url`);
+  assert.equal(headMeta('property', 'og:type').content, 'website', `${filename}: og:type`);
+  assert.equal(headMeta('property', 'og:site_name').content, 'Logifos', `${filename}: og:site_name`);
+  assert.equal(headMeta('property', 'og:title').content, visible(nodes.find((node) => node.tagName === 'title')), `${filename}: og:title`);
+  assert.equal(headMeta('property', 'og:description').content, headMeta('name', 'description').content, `${filename}: og:description`);
+  assert.equal(headMeta('name', 'twitter:card').content, 'summary', `${filename}: twitter:card`);
+  assert.ok(headNodes.some((node) => node.tagName === 'link' && attributes(node).rel === 'alternate'
+    && attributes(node).type === 'application/rss+xml' && attributes(node).href === '/rss.xml'), `${filename}: missing RSS alternate link`);
+  const jsonLd = headNodes
+    .filter((node) => node.tagName === 'script' && attributes(node).type === 'application/ld+json')
+    .map((node) => JSON.parse(text(node).trim()));
+  const website = jsonLd.find((entry) => entry['@type'] === 'WebSite');
+  assert.ok(website, `${filename}: missing WebSite JSON-LD`);
+  assert.equal(website.name, 'Logifos', `${filename}: WebSite JSON-LD name`);
+  assert.equal(website.url, 'https://www.logifos.org', `${filename}: WebSite JSON-LD url`);
   const notice = nodes.find((node) => attributes(node).id === 'bootstrap-notice');
   assert.ok(notice, `${filename}: missing status notice`);
   assert.match(visible(notice), /Released\./, `${filename}: missing release status`);
@@ -52,6 +77,63 @@ for (const filename of filenames) {
       && attributes(node).href === `/${target}`), `${filename}: missing footer link to ${target}`);
   }
   pages.set(filename, { nodes, ids });
+}
+
+const notFoundErrors = [];
+const notFoundDocument = parse(await readFile(new URL('404.html', root), 'utf8'), {
+  onParseError: (error) => notFoundErrors.push(error.code),
+});
+assert.deepEqual(notFoundErrors, [], '404.html: HTML parse errors');
+const notFoundHead = descendants(notFoundDocument).find((node) => node.tagName === 'head');
+assert.ok(notFoundHead, '404.html: missing head');
+const notFoundHeadNodes = descendants(notFoundHead);
+assert.equal(notFoundHeadNodes.filter((node) => node.tagName === 'link' && attributes(node).rel === 'canonical').length, 0, '404.html: must not carry a canonical link');
+assert.ok(notFoundHeadNodes.some((node) => node.tagName === 'meta' && attributes(node).name === 'robots'
+  && /(?:^|\s)noindex(?:\s|$)/.test(attributes(node).content ?? '')), '404.html: missing robots noindex');
+
+const postSlugs = (await readdir(new URL('../src/pages/blog/', import.meta.url)))
+  .filter((name) => /^\d{4}-\d{2}-\d{2}-.*\.md$/.test(name))
+  .map((name) => name.replace(/\.md$/, ''))
+  .sort();
+assert.ok(postSlugs.length > 0, 'expected dated blog posts');
+for (const slug of postSlugs) {
+  const postErrors = [];
+  const postDocument = parse(await readFile(new URL(`blog/${slug}.html`, root), 'utf8'), {
+    onParseError: (error) => postErrors.push(error.code),
+  });
+  assert.deepEqual(postErrors, [], `${slug}: HTML parse errors`);
+  const postNodes = descendants(postDocument);
+  const postHead = postNodes.find((node) => node.tagName === 'head');
+  assert.ok(postHead, `${slug}: missing head`);
+  const postHeadNodes = descendants(postHead);
+  const expectedURL = `https://www.logifos.org/blog/${slug}`;
+  const postCanonical = postHeadNodes.find((node) => node.tagName === 'link' && attributes(node).rel === 'canonical');
+  assert.equal(attributes(postCanonical ?? {}).href, expectedURL, `${slug}: canonical`);
+  const postOgType = postHeadNodes.find((node) => node.tagName === 'meta' && attributes(node).property === 'og:type');
+  assert.equal(attributes(postOgType ?? {}).content, 'article', `${slug}: og:type`);
+  const postOgUrl = postHeadNodes.find((node) => node.tagName === 'meta' && attributes(node).property === 'og:url');
+  assert.equal(attributes(postOgUrl ?? {}).content, expectedURL, `${slug}: og:url`);
+  const posting = postHeadNodes
+    .filter((node) => node.tagName === 'script' && attributes(node).type === 'application/ld+json')
+    .map((node) => JSON.parse(text(node).trim()))
+    .find((entry) => entry['@type'] === 'BlogPosting');
+  assert.ok(posting, `${slug}: missing BlogPosting JSON-LD`);
+  assert.equal(posting.headline, visible(postNodes.find((node) => node.tagName === 'h1')), `${slug}: BlogPosting headline`);
+  const source = await readFile(new URL(`../src/pages/blog/${slug}.md`, import.meta.url), 'utf8');
+  assert.equal(posting.datePublished, source.match(/^date:\s*"([^"]+)"/m)?.[1], `${slug}: BlogPosting datePublished`);
+  assert.equal(posting.url, expectedURL, `${slug}: BlogPosting url`);
+  assert.equal(posting.mainEntityOfPage?.['@id'], expectedURL, `${slug}: BlogPosting mainEntityOfPage`);
+  assert.ok(posting.description, `${slug}: BlogPosting description`);
+  assert.equal(posting.author?.['@type'], 'Organization', `${slug}: BlogPosting author type`);
+  assert.equal(posting.author?.name, 'Logifos', `${slug}: BlogPosting author`);
+  assert.equal(posting.publisher?.['@type'], 'Organization', `${slug}: BlogPosting publisher type`);
+  assert.equal(posting.publisher?.name, 'Logifos', `${slug}: BlogPosting publisher`);
+}
+
+const rssXml = await readFile(new URL('rss.xml', root), 'utf8');
+assert.equal((rssXml.match(/<item>/g) ?? []).length, postSlugs.length, 'rss.xml: one item per live post');
+for (const slug of postSlugs) {
+  assert.ok(rssXml.includes(`<link>https://www.logifos.org/blog/${slug}</link>`), `rss.xml: missing ${slug}`);
 }
 
 for (const filename of ['index.html', 'status.html']) {
@@ -116,7 +198,8 @@ for (const [filename, page] of pages) {
       assert.ok(href, `${filename}: empty URL`);
       const url = new URL(href, `${origin}/${filename}`);
       if (url.origin !== origin) {
-        assert.ok(node.tagName === 'a' && url.protocol === 'https:' && !url.username && !url.password, `${filename}: invalid external link`);
+        const isCanonical = node.tagName === 'link' && attrs.rel === 'canonical';
+        assert.ok((node.tagName === 'a' || isCanonical) && url.protocol === 'https:' && !url.username && !url.password, `${filename}: invalid external link`);
         continue;
       }
       const path = decodeURIComponent(url.pathname).slice(1) || 'index.html';
@@ -130,4 +213,4 @@ for (const [filename, page] of pages) {
     }
   }
 }
-console.log(`PASS: ${pages.size} built pages, released runtimes on home/status, ${localLinks} local links, matching MIT notice`);
+console.log(`PASS: ${pages.size} built pages, ${postSlugs.length} blog posts with canonical/OG/JSON-LD, RSS feed, released runtimes on home/status, ${localLinks} local links, matching MIT notice`);
