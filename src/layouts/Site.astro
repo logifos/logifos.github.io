@@ -8,7 +8,7 @@ interface ArticleMeta {
 interface Props {
   title: string;
   description: string;
-  page: 'home' | 'status' | 'scoreboard' | 'benchmarks' | 'conformance' | 'refusals' | 'playground' | 'architecture' | 'api' | 'configuration' | 'accessibility' | 'install' | 'migration' | 'blog' | 'privacy' | 'terms' | '404';
+  page: 'home' | 'why' | 'use-cases' | 'quickstart' | 'compare' | 'status' | 'scoreboard' | 'benchmarks' | 'conformance' | 'refusals' | 'playground' | 'architecture' | 'api' | 'configuration' | 'accessibility' | 'install' | 'migration' | 'blog' | 'privacy' | 'terms' | '404';
   /** Error pages carry no canonical and stay out of the index. */
   noindex?: boolean;
   /** Open Graph object type; blog posts are articles. */
@@ -119,18 +119,22 @@ const articleData = article
         >Menu</button>
       </div>
       <nav id="site-nav" aria-label="Main navigation">
-        <a href="/status.html" aria-current={page === 'status' ? 'page' : undefined}>Status</a>
-        <a href="/scoreboard.html" aria-current={page === 'scoreboard' ? 'page' : undefined}>Scoreboard</a>
-        <a href="/refusals.html" aria-current={page === 'refusals' ? 'page' : undefined}>Refusals</a>
-        <a href="/benchmarks.html" aria-current={page === 'benchmarks' ? 'page' : undefined}>Benchmarks</a>
+        <a href="/why.html" aria-current={page === 'why' ? 'page' : undefined}>Why Logifos</a>
+        <a href="/use-cases.html" aria-current={page === 'use-cases' ? 'page' : undefined}>Use cases</a>
+        <a href="/quickstart.html" aria-current={page === 'quickstart' ? 'page' : undefined}>Quickstart</a>
+        <a href="/compare.html" aria-current={page === 'compare' ? 'page' : undefined}>Compare</a>
         <a href="/conformance.html" aria-current={page === 'conformance' ? 'page' : undefined}>Conformance</a>
         <a href="/playground.html" aria-current={page === 'playground' ? 'page' : undefined}>Playground</a>
-        <a href="/architecture.html" aria-current={page === 'architecture' ? 'page' : undefined}>Architecture</a>
+        <a href="/install.html" aria-current={page === 'install' ? 'page' : undefined}>Install</a>
         <a href="/api.html" aria-current={page === 'api' ? 'page' : undefined}>API</a>
         <a href="/configuration.html" aria-current={page === 'configuration' ? 'page' : undefined}>Configuration</a>
+        <a href="/architecture.html" aria-current={page === 'architecture' ? 'page' : undefined}>Architecture</a>
         <a href="/accessibility.html" aria-current={page === 'accessibility' ? 'page' : undefined}>Accessibility</a>
-        <a href="/install.html" aria-current={page === 'install' ? 'page' : undefined}>Install</a>
         <a href="/migration.html" aria-current={page === 'migration' ? 'page' : undefined}>Migration</a>
+        <a href="/scoreboard.html" aria-current={page === 'scoreboard' ? 'page' : undefined}>Scoreboard</a>
+        <a href="/benchmarks.html" aria-current={page === 'benchmarks' ? 'page' : undefined}>Benchmarks</a>
+        <a href="/refusals.html" aria-current={page === 'refusals' ? 'page' : undefined}>Refusals</a>
+        <a href="/status.html" aria-current={page === 'status' ? 'page' : undefined}>Status</a>
         <a href="https://github.com/logifos">Source</a>
       </nav>
     </header>
@@ -138,7 +142,7 @@ const articleData = article
     <footer class="site-footer frame">
       <p>An open source project of <a href="https://www.ribose.com">Ribose</a> · © 2026 Ribose Inc. · <a href="/LICENSE.txt">MIT license</a></p>
       <p><a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="https://github.com/logifos">GitHub</a></p>
-      <p>Released: Logifos 0.1.52 on RubyGems, and 0.1.43 on npm and PyPI. Deterministic SVG from one Rust engine.</p>
+      <p>Deterministic SVG from one Rust engine · <a href="/status.html">Releases and status</a></p>
     </footer>
     <script is:inline>
       (function () {

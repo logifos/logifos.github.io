@@ -1,0 +1,74 @@
+---
+import Site from '../layouts/Site.astro';
+import StatusNotice from '../components/StatusNotice.astro';
+import conformance from '../data/conformance.json';
+import scoreboard from '../data/scoreboard.json';
+
+const format = (value: number) => value.toLocaleString('en-US');
+const date = conformance.date.slice(0, 10);
+const profile = conformance.totals['mathjax-stix2/mathjax'];
+const standard = conformance.totals['mathjax-stix2'];
+const notCompared = (total: typeof profile) =>
+  total.mathjax_multiline + total.raster_over_budget
+  + (total.raster_unparsable ?? 0) + (total.raster_text_fallback ?? 0);
+const profileCompared = profile.both_rendered - notCompared(profile);
+const standardCompared = standard.both_rendered - notCompared(standard);
+---
+<Site title="Why Logifos" description="Why Logifos: deterministic SVG math on the server without a DOM, verifiable render receipts, measured conformance against MathJax 4, accessible SVG and one wire contract across four runtimes." page="why">
+  <section class="opening" aria-labelledby="title">
+    <p class="kicker">Why Logifos / the case for server-side SVG math</p>
+    <h1 id="title">Math on the server,<br />with receipts.</h1>
+    <p class="introduction">Most math renderers run in the browser, lay out against a DOM and hand back markup you cannot audit. Logifos renders on the server, emits byte-stable SVG and returns a receipt that names the engine, fonts and contract behind every document.</p>
+    <StatusNotice />
+  </section>
+
+  <section id="determinism" aria-labelledby="determinism-title">
+    <h2 id="determinism-title">Deterministic bytes and provenance receipts</h2>
+    <p>Rendering is a pure function of the engine revision, the font bytes, the per-call options and the formula contract. The SVG emitter uses fixed ordering and writes no timestamps, so equal inputs produce the same document byte for byte — the same build on a laptop and in CI.</p>
+    <p>Every render also returns a receipt: <code>svg_sha256</code> over the document's UTF-8 bytes, the <code>engine_version</code>, the <code>fonts</code> the layout drew on (each <code>id</code>, <code>sha256</code> and <code>face_index</code>, in fallback order) and the <code>formula_contract</code> identity. A consumer can check what produced a document from those four fields alone, without calling the engine.</p>
+    <div class="table-scroll" role="region" aria-label="Receipt verification per runtime" tabindex="0">
+      <table>
+        <caption>Verifying a document against its receipt</caption>
+        <thead><tr><th scope="col">Runtime</th><th scope="col">Call</th><th scope="col">Answer</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Ruby</th><td><code>receipt.verify?(svg)</code></td><td><code>true</code> / <code>false</code></td></tr>
+          <tr><th scope="row">TypeScript</th><td><code>await verifyReceipt(result)</code> · <code>await svgSha256(svg)</code></td><td><code>boolean</code> · lowercase hex digest</td></tr>
+          <tr><th scope="row">Python</th><td><code>receipt.verify(svg)</code></td><td><code>True</code> / <code>False</code></td></tr>
+          <tr><th scope="row">Command line</th><td><code>logifos verify document.svg receipt.json</code></td><td>exit 0 verified, 4 mismatch, 1 usage or malformed receipt</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The <a href="/playground.html#playground">playground</a> re-hashes the rendered document in the browser; <strong>Tamper and verify</strong> flips one byte to show the mismatch. <a href="/accessibility.html#receipt">Receipt details →</a></p>
+  </section>
+
+  <section id="server" aria-labelledby="server-title">
+    <h2 id="server-title">Server-side, without a DOM</h2>
+    <p>The engine is a Rust library with no browser dependency: no layout engine, no DOM, no client-side script, no host-font lookup. Ruby and Python call it through native extensions, TypeScript through a WebAssembly transport (Node and browser entries), and Go and .NET through the portable C ABI — all over the same versioned JSON boundary.</p>
+    <p>Fonts are explicit inputs on every call: the caller supplies OpenType MATH faces as bytes with their SHA-256, face index and fallback order. Options belong to one call — font size, display mode, colour, the <a href="/configuration.html">design document</a> and limits — so concurrent renders never share mutable state.</p>
+    <p>When a document cannot be rendered, the engine refuses with a typed error carrying a code, a JSON Pointer path and a stage (<code>decode</code> or <code>contract</code>): <code>MISSING_GLYPH</code>, <code>INVALID_SOURCE</code>, <code>UNSUPPORTED_OUTPUT</code>, <code>RESOURCE_LIMIT</code> and their companions. There is no partial output and no silent fallback. <a href="/api.html">The wire API →</a> · <a href="/architecture.html">Architecture →</a></p>
+  </section>
+
+  <section id="conformance" aria-labelledby="conformance-title">
+    <h2 id="conformance-title">Measured conformance, not asserted</h2>
+    <p>The {date} conformance receipt rasterises Logifos's SVG and MathJax 4's for the same MathML documents, aligns them at the viewBox origin and scores pixel agreement with a one-pixel tolerance. On the same STIX Two Math face, {format(standard.agreement.at_least_99)} of the {format(standardCompared)} compared documents reach at least 99% ink agreement under the default profile; under the mathjax profile (MathJax's own TeX layout convention) the band rises to {format(profile.agreement.at_least_99)} of {format(profileCompared)}, and the median ink difference falls from {standard.median_ink_difference} to {profile.median_ink_difference}.</p>
+    <p>Refusals are published in the denominator: Logifos refused {format(profile.logifos_refused)} of {format(profile.documents)} documents and MathJax {format(profile.mathjax_refused)}. The reference-corpus scoreboard replays every case separately: {format(scoreboard.totals.pass)} pass, {format(scoreboard.totals.refusal)} typed refusals and {format(scoreboard.totals.failure)} failures.</p>
+    <p><a href="/conformance.html">The conformance receipts →</a> · <a href="/scoreboard.html">The scoreboard →</a> · <a href="/benchmarks.html">Render timing →</a></p>
+  </section>
+
+  <section id="accessibility" aria-labelledby="accessibility-title">
+    <h2 id="accessibility-title">Accessible by construction</h2>
+    <p>Every render can be an accessible image. <code>design.alt_text</code> writes a plain accessible name (<code>role="img"</code> with <code>aria-label</code>) and a <code>&lt;desc&gt;</code>: the MathML or LaTeX spelling, a spoken narration, or SSML with a <code>&lt;mark&gt;</code> at every Formula node path. <code>design.explorer: true</code> groups the glyphs per node so a subtree can be highlighted, and the <code>logifos/explorer</code> module adds a keyboard explorer that walks the tree and speaks each subtree.</p>
+    <p><a href="/accessibility.html">Accessibility →</a> · <a href="/playground.html#playground">Try the explorer →</a></p>
+  </section>
+
+  <section id="contract" aria-labelledby="contract-title">
+    <h2 id="contract-title">One wire contract, four runtimes</h2>
+    <p>Ruby, TypeScript, Python and Rust are thin clients of the same engine and the same wire contract — ABI 1, schema 1 — with the same operations: <code>negotiate</code>, <code>parse</code>, <code>render</code> and <code>batch</code>. A result is a typed object; a refusal is a typed error; no runtime invents a different answer.</p>
+    <p>Runtime releases move in lockstep from one engine revision, so a document rendered in Ruby, TypeScript or Python can be compared byte for byte with one rendered in Rust. <a href="/api.html">The wire API →</a> · <a href="/quickstart.html">Quickstart →</a> · <a href="/migration.html">Migration and compatibility →</a></p>
+  </section>
+
+  <section id="next" aria-labelledby="next-title">
+    <h2 id="next-title">Where to go next</h2>
+    <p><a href="/use-cases.html">Use cases →</a> · <a href="/quickstart.html">Quickstart →</a> · <a href="/compare.html">Compare with MathJax, KaTeX, Temml and Typst →</a> · <a href="/status.html">Releases and status →</a></p>
+  </section>
+</Site>

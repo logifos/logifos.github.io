@@ -1,0 +1,120 @@
+---
+import Site from '../layouts/Site.astro';
+import StatusNotice from '../components/StatusNotice.astro';
+import conformance from '../data/conformance.json';
+
+const format = (value: number) => value.toLocaleString('en-US');
+const date = conformance.date.slice(0, 10);
+const profile = conformance.totals['mathjax-stix2/mathjax'];
+const notCompared = profile.mathjax_multiline + profile.raster_over_budget
+  + (profile.raster_unparsable ?? 0) + (profile.raster_text_fallback ?? 0);
+const compared = profile.both_rendered - notCompared;
+---
+<Site title="Compare" description="Logifos beside MathJax 4, KaTeX, Temml and Typst's MathML output: output form, determinism and receipts, server-side rendering without a DOM, published conformance, accessibility, runtimes and license." page="compare">
+  <section class="opening" aria-labelledby="title">
+    <p class="kicker">Compare / five ways to put math on a page</p>
+    <h1 id="title">An honest table,<br />not a scoreboard.</h1>
+    <p class="introduction">MathJax 4, KaTeX, Temml and Typst's MathML output are strong tools with different goals. This page states what each produces and where Logifos fits — including where the others do more, and where Logifos costs more.</p>
+    <StatusNotice />
+  </section>
+
+  <section id="comparison" aria-labelledby="comparison-title">
+    <h2 id="comparison-title">Logifos, MathJax 4, KaTeX, Temml and Typst MathML</h2>
+    <div class="table-scroll" role="region" aria-label="Comparison of math rendering tools" tabindex="0">
+      <table>
+        <caption>Feature comparison (December 2026)</caption>
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">Logifos</th>
+            <th scope="col">MathJax 4</th>
+            <th scope="col">KaTeX</th>
+            <th scope="col">Temml</th>
+            <th scope="col">Typst MathML</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Output form</th>
+            <td>SVG whose glyphs are outlines as paths; optional PNG through svgpng</td>
+            <td>SVG or HTML+CSS; line-broken math can be several top-level <code>&lt;svg&gt;</code> elements</td>
+            <td>HTML + CSS with a semantic MathML copy</td>
+            <td>MathML Core markup</td>
+            <td>MathML Core from Typst's HTML export (experimental)</td>
+          </tr>
+          <tr>
+            <th scope="row">Deterministic bytes and receipt</th>
+            <td>Byte-stable SVG for the same engine, fonts, options and contract; a render receipt (<code>svg_sha256</code>, engine version, fonts, contract) verified offline</td>
+            <td>No render receipt or published byte-stability contract</td>
+            <td>No render receipt</td>
+            <td>No render receipt</td>
+            <td>No render receipt</td>
+          </tr>
+          <tr>
+            <th scope="row">Server-side without a DOM</th>
+            <td>Yes — native extension (Ruby, Python), Rust crate, WASM (Node and browser); no host fonts</td>
+            <td>Yes — Node.js through its liteDOM adaptor</td>
+            <td>Yes — <code>renderToString</code> in Node; CSS and fonts ship to the page</td>
+            <td>Yes — <code>renderToString</code> in Node</td>
+            <td>Yes — native Rust compiler</td>
+          </tr>
+          <tr>
+            <th scope="row">Conformance receipts published</th>
+            <td>Yes — dated pixel-agreement receipts against MathJax 4 with refusals in the denominator: <a href="/conformance.html">conformance receipts →</a></td>
+            <td>No</td>
+            <td>No</td>
+            <td>No</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <th scope="row">Accessibility</th>
+            <td>Accessible SVG (<code>role="img"</code>, <code>aria-label</code>, <code>&lt;desc&gt;</code>); spoken narration; SSML with per-node marks; per-node glyph groups; keyboard explorer</td>
+            <td>Accessibility extensions on by default: Speech Rule Engine narration, expression explorer, assistive MathML, Nemeth and Euro Braille</td>
+            <td>Semantic MathML beside the visual HTML; no narration or explorer</td>
+            <td>Native MathML Core, read by the browser and its assistive technology; no narration or explorer of its own</td>
+            <td>MathML Core, read by the browser; accessibility depends on the reader's browser and assistive technology</td>
+          </tr>
+          <tr>
+            <th scope="row">Runtimes and bindings</th>
+            <td>Rust crate, Ruby gem, npm (Node and browser/WASM), Python wheel; Go and .NET over the C ABI</td>
+            <td>JavaScript: browser components and Node</td>
+            <td>JavaScript: browser and Node</td>
+            <td>JavaScript: browser and Node</td>
+            <td>Typst compiler (Rust CLI and crate); community math-only converters</td>
+          </tr>
+          <tr>
+            <th scope="row">Distribution size (npm unpacked, Dec 2026)</th>
+            <td>47.7 MB — Node and browser WASM, about 23.5 MB each; native gems and wheels beside it</td>
+            <td>20.0 MB — components and fonts</td>
+            <td>4.1 MB — JS, CSS and fonts</td>
+            <td>2.2 MB</td>
+            <td>Not an npm package; a native compiler binary</td>
+          </tr>
+          <tr>
+            <th scope="row">License</th>
+            <td>MIT</td>
+            <td>Apache-2.0</td>
+            <td>MIT</td>
+            <td>MIT</td>
+            <td>Apache-2.0 (Typst)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="compare-note">Sizes are <code>dist.unpackedSize</code> values read from the npm registry in December 2026 (logifos 0.1.43, mathjax 4.1.3, katex 0.19.6, temml 0.14.1); they move with releases.</p>
+  </section>
+
+  <section id="reading" aria-labelledby="reading-title">
+    <h2 id="reading-title">How to read the differences</h2>
+    <p><strong>MathJax 4 is the reference, not the straw man.</strong> It is a mature, full-featured JavaScript typesetter with broad TeX and MathML coverage, and it is the engine Logifos's conformance receipts measure against. Version 4 enables its accessibility extensions by default and adds automatic line breaking and overflow handling (<code>displayOverflow</code>: overflow, scale, scroll, truncate, linebreak, elide). Inline line breaking can split one expression across several top-level <code>&lt;svg&gt;</code> elements, so the conformance receipt counts MathJax's multiline documents as rendered and not compared. Where Logifos differs is the contract: server-side rendering without a browser, byte-stable SVG, a verifiable receipt per document, and a published receipt of its agreement with MathJax 4 — {format(profile.agreement.at_least_99)} of {format(compared)} compared MathML documents at 99% or more ink agreement on the same STIX Two Math face under the mathjax profile on the {date} receipt, with refusals counted.</p>
+    <p><strong>Temml and Typst emit compact MathML Core.</strong> They produce markup, not SVG: the reader's browser lays the formula out with its own math fonts. That keeps the output small and lets it reflow with the page, but the rendered result — fonts, spacing, line breaking — belongs to the browser, support across browsers and toolchains varies, and a PDF or image pipeline cannot embed the markup as fixed vectors. Temml converts LaTeX to MathML Core in JavaScript and runs its string API in Node; Typst emits MathML Core as part of its compiler's HTML export, which is experimental.</p>
+    <p><strong>KaTeX emits HTML and CSS.</strong> It is fast and compact, and <code>renderToString</code> works in Node, but pre-rendered pages need KaTeX's stylesheet and fonts, the output is not an SVG document, and there is no receipt. Its semantic MathML copy is a real accessibility feature; speech narration and keyboard exploration are not part of it.</p>
+    <p><strong>Where Logifos trades off.</strong> The npm package is the largest of the five because it ships the WebAssembly engine for both Node and browser, and Logifos's coverage is narrower than MathJax's: the <a href="/scoreboard.html">scoreboard</a> and <a href="/refusals.html">refusals page</a> publish exactly where it refuses. If you need MathJax's full TeX coverage in the browser, use MathJax; if you need deterministic SVG with a receipt from a server-side pipeline, use Logifos.</p>
+    <p><a href="/why.html">Why Logifos →</a> · <a href="/conformance.html">The conformance receipts →</a> · <a href="/benchmarks.html">Render timing →</a> · <a href="/quickstart.html">Quickstart →</a></p>
+  </section>
+
+  <section id="sources" aria-labelledby="sources-title">
+    <h2 id="sources-title">Sources</h2>
+    <p><a href="https://docs.mathjax.org">MathJax documentation</a> · <a href="https://github.com/KaTeX/KaTeX">KaTeX</a> · <a href="https://github.com/ronkok/Temml">Temml</a> · <a href="https://github.com/typst/typst">Typst</a> · <a href="/conformance.html">Logifos conformance receipts</a></p>
+  </section>
+</Site>

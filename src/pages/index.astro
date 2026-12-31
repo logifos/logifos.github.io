@@ -1,38 +1,51 @@
 ---
 import Site from '../layouts/Site.astro';
 import StatusNotice from '../components/StatusNotice.astro';
+import conformance from '../data/conformance.json';
 import runtimes from '../data/runtimes.json';
+
+const format = (value: number) => value.toLocaleString('en-US');
+const date = conformance.date.slice(0, 10);
+const profile = conformance.totals['mathjax-stix2/mathjax'];
+const notCompared = profile.mathjax_multiline + profile.raster_over_budget
+  + (profile.raster_unparsable ?? 0) + (profile.raster_text_fallback ?? 0);
+const compared = profile.both_rendered - notCompared;
 ---
-<Site title="Logifos — deterministic math formula rendering" description="Logifos renders math formulas to deterministic SVG: a Rust engine with crates.io crates and Ruby, TypeScript and Python runtimes, a shared conformance testsuite and a public scoreboard." page="home">
+<Site title="Logifos — deterministic, MathJax-measured SVG math on the server" description="Logifos renders MathML and LaTeX to deterministic SVG on the server, measured against MathJax 4 on the same fonts, with a verifiable render receipt and one engine across Ruby, TypeScript, Python and Rust." page="home">
   <section class="opening" aria-labelledby="title">
-    <p class="kicker">Math formula rendering / Rust engine and three runtimes</p>
-    <h1 id="title">Formula in.<br />Deterministic SVG out.</h1>
-    <p class="introduction">Logifos is a Rust math formula engine with Ruby, TypeScript and Python runtimes. The engine converts MathML through plurimath's shared Formula model, lays it out with the font's OpenType MATH data, and emits byte-stable SVG — or refuses with a typed error that names the stage, the code and the JSON path.</p>
+    <p class="kicker">Math formula rendering / server-side SVG</p>
+    <h1 id="title">Deterministic, MathJax-measured<br />SVG math on the server.</h1>
+    <p class="introduction">Logifos is a Rust math engine with Ruby, TypeScript, Python and Rust runtimes. It converts MathML or LaTeX through plurimath's shared Formula model, lays the formula out with the font's OpenType MATH data and emits byte-stable SVG — or refuses with a typed error naming the code, stage and JSON path. No browser, no DOM, no host fonts.</p>
     <StatusNotice />
   </section>
-  <section id="status" aria-labelledby="status-title">
-    <h2 id="status-title">Current runtimes</h2>
-    <p>The Ruby gem, the npm package and the PyPI wheel are published and ship the same engine revision at each release. The Rust crates are published on crates.io under the bare name <code>logifos</code> at 0.1.15 (<code>cargo add logifos</code>).</p>
-    <dl class="runtime-list">
-      {runtimes.map((runtime) => (
-        <div data-component={runtime.id} data-status={runtime.released ? "released" : "unpublished"}>
-          <dt>{runtime.name}<a href={`https://github.com/logifos/${runtime.repository}`}>{runtime.package}</a></dt>
-          <dd>
-            {runtime.released ? (
-              <p><span class="status-label">{runtime.released}</span> <code>{runtime.install}</code> · {runtime.transport}</p>
-            ) : (
-              <p><span class="status-label">Unpublished</span> {runtime.install}</p>
-            )}
-          </dd>
-        </div>
-      ))}
-    </dl>
-    <p><a href="/status.html#runtime-matrix">Read the runtime and version matrix →</a></p>
+  <section id="proof" aria-labelledby="proof-title">
+    <h2 id="proof-title">Check the output yourself</h2>
+    <div class="proof-list">
+      <article id="proof-conformance">
+        <h3>Published conformance receipt</h3>
+        <p>The {date} conformance receipt rasterises Logifos's SVG and MathJax 4's for the same MathML documents and scores pixel agreement. On the same STIX Two Math face under the mathjax profile, {format(profile.agreement.at_least_99)} of the {format(compared)} compared documents reach at least 99% ink agreement, with a median ink difference of {profile.median_ink_difference}. Refusals stay in the denominator: Logifos refused {format(profile.logifos_refused)} of {format(profile.documents)} documents and MathJax {format(profile.mathjax_refused)}.</p>
+        <p><a href="/conformance.html">Read the conformance receipt →</a></p>
+      </article>
+      <article id="proof-receipts">
+        <h3>Deterministic bytes, render receipts</h3>
+        <p>Equal inputs — engine revision, font bytes, options and formula contract — produce the same SVG byte for byte. Every render returns a receipt: <code>svg_sha256</code> over the document's UTF-8 bytes, the engine version, the fonts drawn on and the formula contract identity. Verify it offline with <code>verifyReceipt</code> in TypeScript, <code>receipt.verify?</code> in Ruby, <code>receipt.verify</code> in Python or <code>logifos verify</code> on the command line.</p>
+        <p><a href="/accessibility.html#receipt">How receipt verification works →</a> · <a href="/playground.html#playground">Verify one in the playground →</a></p>
+      </article>
+      <article id="proof-runtimes">
+        <h3>One engine, four runtimes</h3>
+        <p>Ruby, TypeScript, Python and Rust ship the same engine and speak one versioned JSON wire contract: <code>negotiate</code>, <code>parse</code>, <code>render</code> and <code>batch</code>, with the same typed refusals. Go and .NET bind the portable C ABI. Install with {runtimes.map((runtime, index) => (<Fragment>{index > 0 ? ', ' : ''}<code>{runtime.install}</code></Fragment>))}.</p>
+        <p><a href="/quickstart.html">Quickstart →</a> · <a href="/install.html">Install →</a> · <a href="/api.html">Wire API →</a></p>
+      </article>
+    </div>
   </section>
-  <section class="next-steps" aria-labelledby="next-title">
-    <h2 id="next-title">Measured, not asserted</h2>
-    <p>A shared conformance testsuite pins the exact SVG and laid-out metrics of every document under two grading fonts, and the public scoreboard replays the reference corpora case by case: 16,837 pass, 1,317 typed refusals, zero failures. The refusals are observations — the grading faces' glyph coverage and the conversion boundary — never silent gaps.</p>
-    <p>The head-to-head timing receipt measures logifos beside MathJax on the MathML corpora and beside KaTeX on the LaTeX corpus, over the same documents and with refusals published beside the timings: <a href="/benchmarks.html">read the benchmarks →</a>.</p>
-    <p><a href="/scoreboard.html">Read the scoreboard →</a> · <a href="/architecture.html">See the architecture →</a> · <a href="/blog.html">Read the blog →</a></p>
+  <section id="audience" aria-labelledby="audience-title">
+    <h2 id="audience-title">Find your way in</h2>
+    <ul class="audience-links">
+      <li><a href="/use-cases.html">Use cases</a> — publishing and standards pipelines, web/CMS/LMS, PDF and documents, accessibility, batch and scale.</li>
+      <li><a href="/quickstart.html">Quickstart</a> — one copy-paste snippet each for Ruby, TypeScript, Python and Rust.</li>
+      <li><a href="/compare.html">Compare</a> — Logifos beside MathJax 4, KaTeX, Temml and Typst's MathML output.</li>
+      <li><a href="/conformance.html">Conformance</a> — the public scoreboard and dated pixel-agreement receipts against MathJax 4.</li>
+    </ul>
+    <p><a href="/why.html">Why Logifos →</a> · <a href="/status.html">Releases and status →</a> · <a href="/blog.html">Blog →</a></p>
   </section>
 </Site>

@@ -11,7 +11,7 @@ const format = (value: number) => value.toLocaleString('en-US');
   <section class="opening" aria-labelledby="title">
     <p class="kicker">Status / runtimes and versions</p>
     <h1 id="title">Released.<br />One engine.</h1>
-    <p class="introduction">The Ruby gem, the npm package and the PyPI wheel are published from the same engine revision at each release train; the Rust crates are published on crates.io at 0.1.15.</p>
+    <p class="introduction">The Ruby gem, the npm package and the PyPI wheel are published from the same engine revision at each release train; the Rust crates are published on crates.io under the bare name <code>logifos</code>. This page is the home of the version matrix and release status.</p>
     <StatusNotice />
   </section>
   <section id="runtime-matrix" aria-labelledby="matrix-title">
@@ -34,7 +34,7 @@ const format = (value: number) => value.toLocaleString('en-US');
       </table>
     </div>
     <p>Development requirements: {runtimes.map((runtime) => `${runtime.name} — ${runtime.development}`).join(' ')}</p>
-    <p>Every render takes caller-supplied OpenType MATH fonts; the engine bundles no font and consults no host font. The Rust crates <code>logifos</code> (the bare-name facade), <code>logifos-model</code>, <code>logifos-layout</code>, <code>logifos-svg</code> and <code>logifos-json</code> are published on crates.io at 0.1.15 through crates.io trusted publishing.</p>
+    <p>Every render takes caller-supplied OpenType MATH fonts; the engine bundles no font and consults no host font. The Rust crates <code>logifos</code> (the bare-name facade), <code>logifos-model</code>, <code>logifos-layout</code>, <code>logifos-svg</code> and <code>logifos-json</code> are published on crates.io through crates.io trusted publishing.</p>
     <p>The engine renders SVG. A <code>png</code> output request refuses <code>UNSUPPORTED_OUTPUT</code> at the facade.</p>
   </section>
   <section id="coverage" aria-labelledby="coverage-title">
@@ -46,6 +46,10 @@ const format = (value: number) => value.toLocaleString('en-US');
       <li><strong>Determinism.</strong> Byte-stable SVG with fixed ordering and no timestamps; the same engine rev, font bytes, options and contract produce the same bytes.</li>
     </ul>
     <p>Reference scoreboard: {format(scoreboard.totals.pass)} pass, {format(scoreboard.totals.refusal)} typed refusals, {format(scoreboard.totals.failure)} failures across the two grading fonts. <a href="/scoreboard.html">Read the scoreboard →</a></p>
+  </section>
+  <section id="releases" aria-labelledby="releases-title">
+    <h2 id="releases-title">Release notes</h2>
+    <p>Dated release notes are collected on the <a href="/blog.html">blog</a>; the engine's <a href="https://github.com/logifos/logifos-rs/blob/main/CHANGELOG.md">CHANGELOG.md</a> records every engine change, and each runtime repository names the engine revision it pins.</p>
   </section>
   <section id="gaps" aria-labelledby="gaps-title">
     <h2 id="gaps-title">What remains open</h2>
