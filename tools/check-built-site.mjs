@@ -174,6 +174,20 @@ for (const id of ['playground-receipt', 'playground-verify', 'playground-tamper'
   assert.ok(pages.get('playground.html').ids.includes(id), `playground.html: missing ${id}`);
 }
 assert.match(playgroundText, /Notation/);
+// The browser entry bundled from the installed npm package verifies the
+// artifact against its own receipt pin, so the pinned artifact URL, the
+// package.json dependency, the installed package and the page's stated
+// browser-entry version must name the same release; when the artifact URL
+// moves, the dependency moves with it. The URL lives in the bundled script
+// (a separate module chunk), so it is read from the source page.
+const sitePackage = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+const playgroundSource = await readFile(new URL('../src/pages/playground.astro', import.meta.url), 'utf8');
+const artifactVersion = playgroundSource.match(/logifos@(\d+\.\d+\.\d+)\/vendor\/logifos-wasm/)?.[1];
+assert.ok(artifactVersion, 'playground.astro: missing the pinned artifact URL');
+assert.equal(artifactVersion, sitePackage.dependencies.logifos, 'playground.astro: the pinned artifact URL and the logifos npm dependency must name the same version');
+const installedLogifos = JSON.parse(await readFile(new URL('../node_modules/logifos/package.json', import.meta.url), 'utf8'));
+assert.equal(installedLogifos.version, artifactVersion, 'the installed logifos package (the browser entry and its receipt pin) must match the pinned artifact URL');
+assert.match(playgroundText, new RegExp(`logifos/browser\\s*,\\s*${artifactVersion.replaceAll('.', '\\.')}\\b`), 'playground.html: the stated browser-entry version must match the pinned artifact');
 const accessibilityText = visible({ childNodes: pages.get('accessibility.html').nodes });
 assert.match(accessibilityText, /speech-ssml/);
 assert.match(accessibilityText, /logifos\/explorer/);
