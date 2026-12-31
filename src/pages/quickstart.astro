@@ -1,0 +1,109 @@
+---
+import Site from '../layouts/Site.astro';
+import StatusNotice from '../components/StatusNotice.astro';
+---
+<Site title="Quickstart" description="Install Logifos and render your first formula in Ruby, TypeScript, Python or Rust: one copy-paste snippet per runtime, with the render receipt verified." page="quickstart">
+  <section class="opening" aria-labelledby="title">
+    <p class="kicker">Quickstart / one engine, four runtimes</p>
+    <h1 id="title">Render your first formula<br />in a minute.</h1>
+    <p class="introduction">Pick the runtime you already use. Each snippet installs the registry package, renders one MathML formula with a caller-supplied OpenType MATH font, prints the SVG and checks the render receipt.</p>
+    <StatusNotice />
+  </section>
+
+  <section id="before" aria-labelledby="before-title">
+    <h2 id="before-title">Before you start</h2>
+    <p>Every snippet uses an OpenType MATH font from your machine; the examples name <code>STIXTwoMath-Regular.ttf</code>, the STIX Two Math grading face the conformance receipts use. Logifos bundles no font and consults no host font: the font bytes, their SHA-256, a face index and the fallback order are inputs to every render. The engine emits SVG only; a PNG request refuses <code>UNSUPPORTED_OUTPUT</code>, and the runtimes offer an optional SVG-to-PNG conversion.</p>
+  </section>
+
+  <section id="ruby" aria-labelledby="ruby-title">
+    <h2 id="ruby-title">Ruby</h2>
+    <pre><code>gem install logifos</code></pre>
+    <pre><code>{`require "logifos"
+
+runtime = Logifos::NativeRuntime.new
+font = Logifos::NativeRuntime.font(id: "stix", bytes: File.binread("STIXTwoMath-Regular.ttf"))
+result = runtime.render_mathml("<math><mi>x</mi><mo>+</mo><mn>1</mn></math>", fonts: [font])
+puts result.svg
+puts result.receipt.svg_sha256
+puts result.receipt.verify?(result.svg) # => true`}</code></pre>
+    <p>Ruby 3.2 or later; the platform gems carry the engine for every supported platform. Use <code>render_latex</code> for LaTeX, and <code>batch</code> or <code>render_many</code> for many formulas. <a href="https://github.com/logifos/logifos-ruby">The Ruby README</a> documents the typed results and options.</p>
+  </section>
+
+  <section id="typescript" aria-labelledby="typescript-title">
+    <h2 id="typescript-title">TypeScript</h2>
+    <pre><code>npm install logifos</code></pre>
+    <pre><code>{`import { readFile } from "node:fs/promises";
+import { initialize, verifyReceipt } from "logifos";
+
+const runtime = await initialize();
+const fontBytes = await readFile("STIXTwoMath-Regular.ttf");
+const result = await runtime.renderMathml("<math><mi>x</mi><mo>+</mo><mn>1</mn></math>", {
+  fonts: [{ id: "stix", bytes: fontBytes }],
+  fallback_order: ["stix"],
+});
+console.log(result.svg);
+console.log(result.receipt.svg_sha256);
+console.log(await verifyReceipt(result)); // true`}</code></pre>
+    <p>Node.js 22 or later. The package ships the verified, receipt-pinned WebAssembly artifact, so no Rust toolchain is needed. For the browser, import <code>logifos/browser</code>; <code>logifos/auto</code> typesets a page's <code>&lt;math&gt;</code> elements. <a href="https://github.com/logifos/logifos-ts">The TypeScript README</a> covers the browser entry and the explorer.</p>
+  </section>
+
+  <section id="python" aria-labelledby="python-title">
+    <h2 id="python-title">Python</h2>
+    <pre><code>pip install logifos</code></pre>
+    <pre><code>{`import logifos
+
+engine = logifos.NativeContext()
+with open("STIXTwoMath-Regular.ttf", "rb") as handle:
+    font = logifos.font_resource("stix", handle.read())
+
+result = logifos.render_mathml(
+    "<math><mi>x</mi><mo>+</mo><mn>1</mn></math>",
+    fonts=[font],
+    context=engine,
+)
+print(result.svg)
+print(result.receipt.svg_sha256)
+print(result.receipt.verify(result.svg))  # True`}</code></pre>
+    <p>Python 3.9 or later; one wheel per platform carries the compiled engine. Use <code>logifos.render_latex</code> for LaTeX, and <code>batch</code> or <code>render_many</code> for many formulas. <a href="https://github.com/logifos/logifos-py">The Python README</a> documents the contexts, results and configuration.</p>
+  </section>
+
+  <section id="rust" aria-labelledby="rust-title">
+    <h2 id="rust-title">Rust</h2>
+    <pre><code>cargo add logifos   # the facade; add serde_json, base64 and sha2 for the options below</code></pre>
+    <pre><code>{`use base64::{engine::general_purpose::STANDARD, Engine as _};
+use logifos::api;
+use serde_json::json;
+use sha2::{Digest, Sha256};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let bytes = std::fs::read("STIXTwoMath-Regular.ttf")?;
+    let sha256: String = Sha256::digest(&bytes).iter().map(|byte| format!("{byte:02x}")).collect();
+    let options = json!({
+        "fonts": [{
+            "id": "stix",
+            "sha256": sha256,
+            "bytes_base64": STANDARD.encode(&bytes),
+            "face_index": 0,
+        }],
+        "fallback_order": ["stix"],
+    });
+
+    let result = api::render_mathml("<math><mi>x</mi><mo>+</mo><mn>1</mn></math>", Some(&options))?;
+    println!("{}", result.svg);
+    println!("{}", result.receipt.svg_sha256);
+    Ok(())
+}`}</code></pre>
+    <p>The <code>logifos</code> crate is the typed Rust facade; <code>api::render_latex</code> reads LaTeX and <code>api::batch</code> runs many items in one call. API reference: <a href="https://docs.rs/logifos">docs.rs/logifos</a> · <a href="https://github.com/logifos/logifos-rs">the engine README</a> · <a href="https://github.com/logifos/logifos-rs/blob/main/docs/CLI.md">the command line</a>.</p>
+  </section>
+
+  <section id="coming-from" aria-labelledby="coming-from-title">
+    <h2 id="coming-from-title">Coming from MathJax or KaTeX</h2>
+    <p>Logifos reads the same kinds of input: MathML through <code>parse</code> / <code>render_mathml</code>, and LaTeX through <code>parse_latex</code> / <code>render_latex</code> (or the wire <code>parse</code> with <code>format: "latex"</code>). The output is an SVG document beside its receipt, not HTML or a browser-laid-out math tree; on the same STIX Two Math face, the <code>mathjax</code> profile reproduces MathJax's TeX layout convention — see <a href="/configuration.html#profile">the mathjax profile</a>.</p>
+    <p><a href="/migration.html">Migration and compatibility →</a> · <a href="/compare.html">Compare with MathJax 4, KaTeX, Temml and Typst →</a> · <a href="/conformance.html">How the output is measured →</a></p>
+  </section>
+
+  <section id="next" aria-labelledby="next-title">
+    <h2 id="next-title">Next steps</h2>
+    <p><a href="/api.html">The wire API →</a> · <a href="/configuration.html">Render configuration →</a> · <a href="/accessibility.html">Accessibility and receipts →</a> · <a href="/install.html">Install, bindings and the command line →</a></p>
+  </section>
+</Site>

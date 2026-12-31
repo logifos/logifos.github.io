@@ -17,7 +17,7 @@ function descendants(node) {
 
 const pages = new Map();
 const legalPages = ['privacy.html', 'terms.html'];
-const expectedPages = ['accessibility.html', 'api.html', 'architecture.html', 'benchmarks.html', 'configuration.html', 'conformance.html', 'index.html', 'install.html', 'migration.html', 'playground.html', 'privacy.html', 'refusals.html', 'scoreboard.html', 'status.html', 'terms.html'];
+const expectedPages = ['accessibility.html', 'api.html', 'architecture.html', 'benchmarks.html', 'compare.html', 'configuration.html', 'conformance.html', 'index.html', 'install.html', 'migration.html', 'playground.html', 'privacy.html', 'quickstart.html', 'refusals.html', 'scoreboard.html', 'status.html', 'terms.html', 'use-cases.html', 'why.html'];
 const navPages = expectedPages.filter((name) => name !== 'index.html' && !legalPages.includes(name));
 const filenames = (await readdir(root)).filter((name) => name.endsWith('.html') && name !== 'blog.html' && name !== '404.html').sort();
 assert.deepEqual(filenames, expectedPages, 'expected documentation pages');
@@ -61,7 +61,8 @@ for (const filename of filenames) {
   const notice = nodes.find((node) => attributes(node).id === 'bootstrap-notice');
   assert.ok(notice, `${filename}: missing status notice`);
   assert.match(visible(notice), /Released\./, `${filename}: missing release status`);
-  assert.match(visible(notice), /0\.1\.\d+/, `${filename}: missing release version`);
+  assert.doesNotMatch(visible(notice), /0\.1\.\d+/, `${filename}: status notice must not carry version numbers`);
+  assert.ok(descendants(notice).some((node) => node.tagName === 'a' && attributes(node).href === '/status.html'), `${filename}: status notice must link the status page`);
   assert.doesNotMatch(visible(notice), /Scaffold stage|Rendering is unavailable|Nothing is released/, `${filename}: stale scaffold limitation`);
   const nav = nodes.find((node) => node.tagName === 'nav');
   for (const target of navPages) {
@@ -70,6 +71,7 @@ for (const filename of filenames) {
   const footer = nodes.find((node) => node.tagName === 'footer');
   assert.ok(footer, `${filename}: missing footer`);
   assert.match(visible(footer), /© 2026 Ribose Inc\./);
+  assert.doesNotMatch(visible(footer), /0\.1\.\d+/, `${filename}: footer must not carry version numbers`);
   assert.ok(descendants(footer).some((node) => node.tagName === 'a'
     && attributes(node).href === '/LICENSE.txt' && visible(node) === 'MIT license'), `${filename}: MIT link`);
   for (const target of legalPages) {
@@ -136,15 +138,82 @@ for (const slug of postSlugs) {
   assert.ok(rssXml.includes(`<link>https://www.logifos.org/blog/${slug}</link>`), `rss.xml: missing ${slug}`);
 }
 
-for (const filename of ['index.html', 'status.html']) {
-  const components = pages.get(filename).nodes.filter((node) => attributes(node)['data-component']);
+{
+  const components = pages.get('status.html').nodes.filter((node) => attributes(node)['data-component']);
   assert.deepEqual(components.map((node) => attributes(node)['data-component']).sort(), ['python', 'ruby', 'rust', 'typescript']);
   for (const node of components) {
     const status = attributes(node)['data-status'];
-    assert.ok(['released', 'unpublished'].includes(status), `${filename}: unexpected runtime status ${status}`);
+    assert.ok(['released', 'unpublished'].includes(status), `status.html: unexpected runtime status ${status}`);
     assert.match(visible(node), status === 'released' ? /0\.1\.\d+/ : /Unpublished/);
   }
   assert.equal(components.filter((node) => attributes(node)['data-status'] === 'released').length, 4);
+}
+const conformance = JSON.parse(await readFile(new URL('../src/data/conformance.json', import.meta.url), 'utf8'));
+const profileTotal = conformance.totals['mathjax-stix2/mathjax'];
+const notCompared = profileTotal.mathjax_multiline + profileTotal.raster_over_budget
+  + (profileTotal.raster_unparsable ?? 0) + (profileTotal.raster_text_fallback ?? 0);
+const comparedTotal = profileTotal.both_rendered - notCompared;
+const formatNumber = (value) => value.toLocaleString('en-US');
+const home = pages.get('index.html');
+const homeText = visible({ childNodes: home.nodes });
+assert.match(homeText, /Deterministic, MathJax-measured SVG math on the server/);
+assert.doesNotMatch(homeText, /0\.1\.\d+/, 'index.html: version numbers belong on the status page');
+for (const target of ['/use-cases.html', '/quickstart.html', '/compare.html', '/conformance.html']) {
+  assert.ok(home.nodes.some((node) => node.tagName === 'a' && attributes(node).href === target), `index.html: missing audience link to ${target}`);
+}
+for (const filename of ['index.html', 'why.html', 'compare.html']) {
+  const pageText = visible({ childNodes: pages.get(filename).nodes });
+  assert.ok(pageText.includes(formatNumber(profileTotal.agreement.at_least_99)), `${filename}: missing the live conformance >=99% count`);
+  assert.ok(pageText.includes(formatNumber(comparedTotal)), `${filename}: missing the live conformance compared count`);
+  assert.ok(pages.get(filename).nodes.some((node) => node.tagName === 'a' && attributes(node).href === '/conformance.html'), `${filename}: missing conformance link`);
+}
+const whyText = visible({ childNodes: pages.get('why.html').nodes });
+assert.match(whyText, /verifyReceipt/);
+assert.match(whyText, /svg_sha256/);
+assert.match(whyText, /SSML/);
+assert.match(whyText, /logifos\/explorer/);
+assert.match(whyText, /wire contract/i);
+for (const marker of ['determinism', 'server', 'conformance', 'accessibility', 'contract']) {
+  assert.ok(pages.get('why.html').ids.includes(marker), `why.html: missing ${marker}`);
+}
+const useCasesText = visible({ childNodes: pages.get('use-cases.html').nodes });
+for (const marker of ['publishing', 'web', 'pdf', 'accessibility', 'batch']) {
+  assert.ok(pages.get('use-cases.html').ids.includes(marker), `use-cases.html: missing ${marker}`);
+}
+for (const label of ['Publishing and standards pipelines', 'Web, CMS and LMS', 'PDF and document production', 'Accessibility', 'Batch and scale']) {
+  assert.ok(useCasesText.includes(label), `use-cases.html: missing ${label}`);
+}
+const quickstartText = visible({ childNodes: pages.get('quickstart.html').nodes });
+for (const marker of ['ruby', 'typescript', 'python', 'rust', 'coming-from']) {
+  assert.ok(pages.get('quickstart.html').ids.includes(marker), `quickstart.html: missing ${marker}`);
+}
+for (const command of ['gem install logifos', 'npm install logifos', 'pip install logifos', 'cargo add logifos']) {
+  assert.ok(quickstartText.includes(command), `quickstart.html: missing ${command}`);
+}
+assert.match(quickstartText, /Logifos::NativeRuntime/);
+assert.match(quickstartText, /initialize/);
+assert.match(quickstartText, /logifos\.render_mathml/);
+assert.match(quickstartText, /api::render_mathml/);
+assert.match(quickstartText, /MathJax/);
+assert.match(quickstartText, /KaTeX/);
+const compareText = visible({ childNodes: pages.get('compare.html').nodes });
+for (const engine of ['Logifos', 'MathJax 4', 'KaTeX', 'Temml', 'Typst MathML']) {
+  assert.ok(compareText.includes(engine), `compare.html: missing ${engine}`);
+}
+for (const license of ['Apache-2.0', 'MIT']) {
+  assert.ok(compareText.includes(license), `compare.html: missing license ${license}`);
+}
+assert.match(compareText, /line break/i, 'compare.html: missing the MathJax line-breaking note');
+assert.match(compareText, /MathML Core/, 'compare.html: missing the Temml/Typst MathML Core note');
+for (const marker of ['comparison', 'reading', 'sources']) {
+  assert.ok(pages.get('compare.html').ids.includes(marker), `compare.html: missing ${marker}`);
+}
+const issueReference = /\b(?:logifos-rs|logifos-ts|logifos-ruby|logifos-py|rs)#\d+/;
+for (const filename of ['index.html', 'why.html', 'use-cases.html', 'quickstart.html', 'compare.html']) {
+  assert.doesNotMatch(visible({ childNodes: pages.get(filename).nodes }), issueReference, `${filename}: internal issue reference in user-facing prose`);
+}
+for (const filename of ['why.html', 'use-cases.html', 'quickstart.html']) {
+  assert.doesNotMatch(visible({ childNodes: pages.get(filename).nodes }), /0\.1\.\d+/, `${filename}: version numbers belong on the status page`);
 }
 assert.match(visible({ childNodes: pages.get('architecture.html').nodes.filter((node) => node.tagName === 'main') }), /plurimath/);
 for (const [filename, marker] of [
@@ -227,4 +296,4 @@ for (const [filename, page] of pages) {
     }
   }
 }
-console.log(`PASS: ${pages.size} built pages, ${postSlugs.length} blog posts with canonical/OG/JSON-LD, RSS feed, released runtimes on home/status, ${localLinks} local links, matching MIT notice`);
+console.log(`PASS: ${pages.size} built pages, ${postSlugs.length} blog posts with canonical/OG/JSON-LD, RSS feed, released runtimes on status, live conformance numbers, ${localLinks} local links, matching MIT notice`);

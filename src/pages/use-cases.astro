@@ -1,0 +1,50 @@
+---
+import Site from '../layouts/Site.astro';
+import StatusNotice from '../components/StatusNotice.astro';
+---
+<Site title="Use cases" description="Where Logifos fits: publishing and standards pipelines, web, CMS and LMS, PDF and document production, accessible math, and batch rendering at scale." page="use-cases">
+  <section class="opening" aria-labelledby="title">
+    <p class="kicker">Use cases / where server-side SVG math fits</p>
+    <h1 id="title">One formula or a million:<br />the same deterministic output.</h1>
+    <p class="introduction">Logifos renders MathML and LaTeX to SVG on the server, with an explicit font input and a receipt on every document. Here is where that matters most.</p>
+    <StatusNotice />
+  </section>
+
+  <section id="publishing" aria-labelledby="publishing-title">
+    <h2 id="publishing-title">Publishing and standards pipelines</h2>
+    <p>Standards bodies, technical publishers and documentation teams build output in CI, where a formula renderer has to be reproducible: same source, same font, same bytes. Logifos runs as a native engine inside a Ruby, Python or Node build step, or as the <code>logifos</code> command line over a directory of MathML or LaTeX files (<code>logifos batch</code>), and returns the same SVG on every machine.</p>
+    <p>The render receipt travels with each document: <code>svg_sha256</code>, engine version, font hashes and formula contract identity prove which build produced it. A source the engine cannot render fails the step with a typed refusal (code, path, stage) instead of producing a broken image. The <a href="/configuration.html">design document</a> carries house typography — MATH constants, spacing, canvas and alternative text — and the ISO 80000 profile covers standard technical notation.</p>
+    <p><a href="/configuration.html">Render configuration →</a> · <a href="/install.html#cli">The command line →</a> · <a href="/refusals.html">Refusal classes →</a></p>
+  </section>
+
+  <section id="web" aria-labelledby="web-title">
+    <h2 id="web-title">Web, CMS and LMS</h2>
+    <p>Render once on the server and ship self-contained SVG: the glyphs are outlines as paths, so the page needs no math font, no client-side script and no third-party CDN. The markup is safe to cache and to embed in a CMS, a documentation platform or a learning system, and one batch call fills a page's formulas.</p>
+    <p>For pages that must typeset in the browser, the npm package ships a WebAssembly build of the same engine (<code>logifos/browser</code>) and <code>logifos/auto</code> typesets a page's <code>&lt;math&gt;</code> elements in batches with a caller-supplied font. Accessible SVG, narration and the keyboard explorer work the same way in either path.</p>
+    <p><a href="/quickstart.html#typescript">TypeScript quickstart →</a> · <a href="/compare.html">Compare with MathJax, KaTeX, Temml and Typst →</a> · <a href="/migration.html">Coming from another renderer →</a></p>
+  </section>
+
+  <section id="pdf" aria-labelledby="pdf-title">
+    <h2 id="pdf-title">PDF and document production</h2>
+    <p>Typesetting pipelines that produce PDF, Word or XSL-FO output need a fixed image or vector per formula that repeats across builds. Logifos returns SVG with a top-left origin and CSS-pixel metrics; the Ruby, Node and Python runtimes also convert a rendered SVG to PNG through the optional svgpng library at a chosen scale (the layout is 18 px/em; <code>scale: "4"</code> gives the 72 px/em the conformance receipts rasterise at).</p>
+    <p>Because the output carries paths, not live text, the glyph shapes do not depend on fonts installed on the reader's machine — the caller's OpenType MATH face is read at render time and its hash is recorded in the receipt.</p>
+    <p><a href="/install.html#runtimes">Runtime packages and PNG conversion →</a> · <a href="/accessibility.html#alt-text">Alternative text →</a> · <a href="/configuration.html">Design surface →</a></p>
+  </section>
+
+  <section id="accessibility" aria-labelledby="accessibility-title">
+    <h2 id="accessibility-title">Accessibility</h2>
+    <p>A formula is content, not decoration. With <code>design.alt_text</code> the SVG root becomes an accessible image (<code>role="img"</code>, <code>aria-label</code>, <code>&lt;desc&gt;</code>) whose text can be the MathML or LaTeX spelling, a spoken narration derived from the Formula model, or SSML with a <code>&lt;mark&gt;</code> at every node path. <code>design.explorer</code> groups the glyph layer by node, and <code>logifos/explorer</code> adds keyboard navigation that speaks each subtree and highlights it.</p>
+    <p><a href="/accessibility.html">Accessibility →</a> · <a href="/playground.html#playground">Try the explorer →</a></p>
+  </section>
+
+  <section id="batch" aria-labelledby="batch-title">
+    <h2 id="batch-title">Batch and scale</h2>
+    <p>One render is cheap; a corpus is the real workload. The wire <code>batch</code> operation runs many <code>parse</code> and <code>render</code> items under one shared options block — fonts are decoded and hashed once — and answers each item in request order. A refused item never stops the rest. <code>render_many</code> wraps that in 64-source chunks with a per-source retry when a chunk hits a resource limit, and the <code>logifos batch</code> command does the same for a directory.</p>
+    <p>Limits are explicit and advertised by <code>negotiate</code>; oversized requests refuse <code>RESOURCE_LIMIT</code> rather than exhausting memory. <a href="/api.html#operations">Batch in the wire API →</a> · <a href="/benchmarks.html">Head-to-head timing →</a></p>
+  </section>
+
+  <section id="next" aria-labelledby="next-title">
+    <h2 id="next-title">Where to go next</h2>
+    <p><a href="/quickstart.html">Quickstart →</a> · <a href="/why.html">Why Logifos →</a> · <a href="/conformance.html">Conformance →</a> · <a href="/status.html">Releases and status →</a></p>
+  </section>
+</Site>

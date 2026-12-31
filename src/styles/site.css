@@ -110,6 +110,11 @@ pre code { overflow-wrap: normal; }
 .playground-actions button:disabled { opacity: 0.5; cursor: default; }
 .compare-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; margin-block: 1.25rem; }
 .compare-meta { font-size: 0.9rem; overflow-wrap: anywhere; }
+.proof-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem 2rem; margin-block: 1.25rem; }
+.proof-list article { border-top: 2px solid var(--rule); padding-top: 1rem; }
+.proof-list h3 { margin-bottom: 0.5rem; }
+.audience-links { list-style: none; padding: 0; display: grid; gap: 0.6rem; max-width: 78ch; }
+.compare-note { font-size: 0.9rem; }
 @media (max-width: 48rem) { .playground-grid, .compare-grid { grid-template-columns: 1fr; } }
 
 @media (max-width: 38rem) {
