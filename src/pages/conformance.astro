@@ -109,7 +109,7 @@ const repoRoot = 'https://github.com/logifos/logifos-rs';
       <li><strong>Not compared, counted.</strong> A document MathJax lays out on several lines (one <code>&lt;svg&gt;</code> per line), whose raster would exceed {format(conformance.max_raster_pixels)} pixels, whose MathJax SVG embeds HTML the rasterizer cannot parse (<code>&lt;annotation-xml&gt;</code> rendered in a <code>foreignObject</code>), or whose MathJax SVG carries a <code>&lt;text&gt;</code> element (a character its bundled SVG font lacks, which the canon renderer's DOM-less liteDOM adaptor sizes as a placeholder box rather than from a glyph, logifos-rs#338) is counted as rendered and not compared; these classes stay in the documents and refusal counts.</li>
       <li><strong>Refusals stay in the denominator</strong>, and the byte-size, width and height ratios (Logifos / MathJax) are reported beside the agreement.</li>
     </ul>
-    <p>The harness and dated receipts live in <a href={`${repoRoot}/tree/main/benchmarks`}>the logifos-rs benchmarks tree</a>; the tables and methodology are in <a href={`${repo}/docs/CONFORMANCE.md`}>docs/CONFORMANCE.md</a> · <a href="/benchmarks.html">render timing →</a></p>
+    <p>The harness and dated receipts live in <a href={`${repoRoot}/tree/main/benchmarks/published`}>benchmarks/published</a> (<a href={`${repoRoot}/tree/main/benchmarks/published/results`}>results/</a>); the tables and methodology are in <a href={`${repo}/docs/CONFORMANCE.md`}>docs/CONFORMANCE.md</a> · <a href="/benchmarks.html">render timing →</a></p>
   </section>
   <ContractLinks />
 </Site>
