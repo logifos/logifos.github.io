@@ -91,8 +91,8 @@ emitted tree matches the pinned YAML outcomes byte for byte — SVG and
 metrics per font — and every emitted render is represented in the stage
 definitions. A diff means the engine's rendering changed; the stage is then
 updated deliberately, with the engine change that justifies the diff, in a
-reviewed pull request. Conformance is therefore not a claim anyone has to
-take on trust: it is a script anyone can run against a checkout.
+reviewed pull request. Conformance is therefore not a claim you have to
+take on trust: it is a script you can run against a checkout.
 
 ## Corpora from upstream, never redistributed
 
@@ -131,7 +131,7 @@ is not a new invention — it is the Plurimath Formula model, the same
 common model that plurimath-rs carries, which places Logifos's rendering
 directly in the lineage of the Ruby formula stack rather than beside it,
 and means a formula that already exists as a Plurimath object needs no
-re-parsing to be rendered.
+re-parsing to be rendered: you render the object you already have.
 
 All runtimes enter through one boundary: a JSON facade with typed
 refusals and contained panics, so that the Ruby, TypeScript, and Python
@@ -192,9 +192,10 @@ with a portable dynamic library fallback, and it is the runtime through
 which the Plurimath pipeline renders; the TypeScript package compiles the
 core to WebAssembly with separate entries for Node and the browser; and
 the Python package ships a PyO3 extension with a ctypes tier beneath it.
-The first runtimes were published in December 2026 — `gem install
-logifos`, `npm install logifos`, and `pip install logifos` — while the
-Rust core itself is carried inside them pending its own release train.
+The first runtimes were published in December 2026 — you can install them
+with `gem install logifos`, `npm install logifos`, and `pip install
+logifos` — while the Rust core itself is carried inside them pending its
+own release train.
 The two-tier pattern in each runtime — a native extension where the host
 supports building one, and a portable library beneath it — follows the
 family's established release shape, and keeps installation working on
@@ -239,6 +240,6 @@ and the Rust core are in the organization's repositories, and this site
 publishes the scoreboard, the status, and the architecture as pages
 generated from the same data the CI produces. A formula engine that
 refuses what it cannot render and byte-compares what it can is the
-foundation the standards pipeline needs, and the scoreboard measures
+foundation the standards pipeline needs, and the scoreboard shows you
 exactly how far along that foundation is — in public, per corpus, per
 font, with every refusal carrying its own named reason.

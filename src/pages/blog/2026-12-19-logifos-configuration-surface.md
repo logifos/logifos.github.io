@@ -11,7 +11,7 @@ A rendering engine usually hides its typesetting behavior inside code. The
 Logifos math formula engine makes it a document: a versioned `design` block
 beside the formula in the render request, accepted by every runtime as a
 YAML file, a JSON file or a native mapping. Every field is optional, and a
-field the document does not name keeps the font's own value.
+field you do not name keeps the font's own value.
 
 ## What the document carries
 
@@ -76,9 +76,10 @@ does nothing is worse than a field that refuses.
 
 The formula wins. An authored statement on the formula — a `movablelimits`
 attribute, a barless fraction, an explicit `lspace` — keeps its own say; the
-design replaces only implicit defaults. The same formula, fonts and
-configuration produce byte-identical SVG, and a malformed configuration is a
-typed refusal with a JSON-pointer path, never a silent adjustment.
+design replaces only implicit defaults. You can rely on the same formula,
+fonts and configuration producing byte-identical SVG, and a malformed
+configuration is a typed refusal with a JSON-pointer path, never a silent
+adjustment.
 
 The contract's request schema and its standalone checker (91 cases) mirror the
 engine's own validation, and the reference documents are in `docs/CONFIG.adoc`
@@ -90,13 +91,13 @@ TypeScript.
 ## The entrances, in each idiom
 
 The difference between the three entrances is the host language's idiom, not a
-second surface. Ruby takes a `Logifos::Config`, a Hash or a YAML path, read
-with the standard library's Psych and raising `Logifos::ConfigError` on an
-unknown field. Python takes a mapping or a configuration file path, read with
-the standard library's JSON and raising `logifos.ConfigError`. TypeScript takes
-the typed `Design` object or a JSON file — and because the `Design` type names
-all 51 constants, a misspelling there is a compile error rather than a
-runtime refusal.
+second surface. In Ruby you pass a `Logifos::Config`, a Hash or a YAML path,
+read with the standard library's Psych and raising `Logifos::ConfigError` on an
+unknown field. In Python you pass a mapping or a configuration file path, read
+with the standard library's JSON and raising `logifos.ConfigError`. In
+TypeScript you pass the typed `Design` object or a JSON file — and because the
+`Design` type names all 51 constants, a misspelling is a compile error for you
+rather than a runtime refusal.
 
 ## Where the surface came from
 

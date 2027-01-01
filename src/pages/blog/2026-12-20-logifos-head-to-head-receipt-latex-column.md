@@ -33,7 +33,8 @@ leg is the honest one.
 Receipts are dated and immutable: new hardware or new engine versions produce
 new receipts, and old ones are never overwritten. This one ran on a loaded
 host — load average about 40 to 120 on 10 cores — so every engine's absolute
-times run above the 2026-12-07 receipt's. Read the ratios, not the absolutes.
+times run above the 2026-12-07 receipt's. When you read the tables, read the
+ratios, not the absolutes.
 
 ## The MathML columns
 
@@ -43,8 +44,8 @@ mathjax-test (0.82 of it) and above on plurimath-testsuite (1.17), lasem
 2.07. Its mean is above MathJax's on every corpus, 1.10 to 1.54 and 2.07 on
 JEuclid, and the tail is where the native render's cost lives: logifos's
 slowest shared documents are slower — a 19.2 ms maximum against 9.3 ms on
-lasem, and 17.7 ms against 9.3 ms on mathjax-test. The tables are on the
-[benchmarks page](/benchmarks.html).
+lasem, and 17.7 ms against 9.3 ms on mathjax-test. You can read the full
+tables on the [benchmarks page](/benchmarks.html).
 
 Refusals are published beside the timings, per corpus, because a fast row that
 rendered nothing would not be a fast row. Of each corpus's documents, logifos
@@ -52,7 +53,7 @@ refused 21 of 422 on lasem, 96 of 2,254 on mathjax-test, 114 of 2,112 on
 plurimath-testsuite, 348 of 4,029 on webkit-mathml and 3 of JEuclid's 4;
 MathJax refused 38, 154, 322, 1,099 and 3 on the same documents.
 
-Two notes on reading the columns. The shared sets are larger than the
+Two notes for when you read the columns. The shared sets are larger than the
 2026-12-07 receipt's because the conversion boundary renders documents logifos
 refused at that receipt — and the newly shared documents are the heavier ones,
 which is part of why the ratios moved along with the loaded host. And JEuclid's
@@ -78,7 +79,8 @@ so: over the pre-converted wire export (`katex-wire`, re-derived at
 plurimath-rs 0.1.1 — 126 converted, 2 refused at conversion) the engine
 renders 115 on Cambria Math and 125 on STIX Two Math.
 
-The receipt, its methodology and the harness are in
+You can check the numbers yourself: the receipt, its methodology and the
+harness are in
 [benchmarks/published](https://github.com/logifos/logifos-rs/tree/main/benchmarks/published);
 [the receipt itself](https://github.com/logifos/logifos-rs/blob/main/benchmarks/published/results/2026-12-20-render.md)
 and [docs/BENCHMARKS.md](https://github.com/logifos/logifos-rs/blob/main/docs/BENCHMARKS.md)

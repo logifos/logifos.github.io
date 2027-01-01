@@ -67,12 +67,12 @@ grading face does not carry refuses `MISSING_GLYPH`: the class rose 173 → 682,
 which is the same 509 outcomes, now honest.
 
 A `MISSING_GLYPH` refusal is a property of the font set, not of the layout,
-and it has a documented path. Supply more than one face and order them in
-`fallback_order` — the engine searches every supplied face in caller order
-before it refuses — or supply a more complete face. The glyph audit names
-every missing character per refused case and re-drives each named refusal
-through a provider holding both grading faces, so the class is a list rather
-than a rumour.
+and it has a documented path. You can supply more than one face and order
+them in `fallback_order` — the engine searches every supplied face in
+caller order before it refuses — or supply a more complete face. The glyph
+audit names every missing character per refused case and re-drives each
+named refusal through a provider holding both grading faces, so the class
+is a list rather than a rumour.
 
 ## The MathML-3 menclose set
 
@@ -95,13 +95,14 @@ the top instead of passing a negative extent.
 
 ## What the census reads now
 
-The layout census now reads 16,411 ok and 677 font-coverage refusals across
-the 8,544 decoded models under both grading faces — no other layout outcome.
+When you run the census, it now reads 16,411 ok and 677 font-coverage
+refusals across the 8,544 decoded models under both grading faces — no
+other layout outcome.
 
 That is the sentence the change was for: every remaining refusal at the
 layout stage is a glyph the supplied faces do not carry, which is a property
-of the font set rather than of the layout, and each one is named. The rest of
-the scoreboard's refusals sit before the layout, at the conversion — a source
-plurimath's facade cannot convert yet, reported with the converter's message.
-Those are plurimath's to close, and the scoreboard recovers as the
-conversions land.
+of the font set rather than of the layout, and each one is named so you can
+act on it. The rest of the scoreboard's refusals sit before the layout, at
+the conversion — a source plurimath's facade cannot convert yet, reported
+with the converter's message. Those are plurimath's to close, and the
+scoreboard recovers as the conversions land.
