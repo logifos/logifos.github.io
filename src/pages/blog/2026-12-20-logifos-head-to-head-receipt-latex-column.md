@@ -78,10 +78,11 @@ so: over the pre-converted wire export (`katex-wire`, re-derived at
 plurimath-rs 0.1.1 — 126 converted, 2 refused at conversion) the engine
 renders 115 on Cambria Math and 125 on STIX Two Math.
 
-The methodology and harness are in
-[the logifos-rs benchmarks tree](https://github.com/logifos/logifos-rs/tree/main/benchmarks);
-[docs/BENCHMARKS.md](https://github.com/logifos/logifos-rs/blob/main/docs/BENCHMARKS.md)
-carries the full tables.
+The receipt, its methodology and the harness are in
+[benchmarks/published](https://github.com/logifos/logifos-rs/tree/main/benchmarks/published);
+[the receipt itself](https://github.com/logifos/logifos-rs/blob/main/benchmarks/published/results/2026-12-20-render.md)
+and [docs/BENCHMARKS.md](https://github.com/logifos/logifos-rs/blob/main/docs/BENCHMARKS.md)
+carry the full tables.
 
 ## The facade's per-request font cost
 

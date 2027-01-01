@@ -66,7 +66,7 @@ emission for every dated post in `src/pages/blog`.
 
 - `src/pages/`: home, status, scoreboard, refusals, benchmarks, conformance, playground (MathML and LaTeX, the render receipt, the `logifos/explorer` keyboard explorer), architecture, API, configuration, accessibility, install, migration and the blog.
 - `src/pages/blog/`: dated posts, emitted to the NewsML-G2 feed.
-- `src/data/`: contract metadata, runtime matrix, the reference scoreboard, its refusal list and the visual conformance receipt (`conformance.json`, a copy of the logifos-rs receipt).
+- `src/data/`: contract metadata, runtime matrix, the reference scoreboard, its refusal list and the visual conformance receipt (`conformance.json`, a copy of the logifos-rs receipt under `benchmarks/published/results/`).
 - `src/components/`, `src/layouts/`, `src/styles/`: shared chrome and styles.
 - `tools/`, `scripts/`, `tests/`: the offline build, contract and conformance checks.
 
