@@ -17,8 +17,8 @@ one engine with the same typed, batch-capable API, an install that
 needs no compiler on any platform, and the released Ruby 4.1.0 in the
 Linux and macOS platform gems the week it shipped.
 
-This digest is the train in one place: the through-line, the evidence
-as the posts recorded it, what to adopt, and a per-version record with
+This digest puts the train in one place: the through-line, the evidence
+as the posts recorded it, what you should adopt, and a per-version record with
 an anchor for every folded post. Per-version detail lives in the
 changelogs and compare views linked at the end.
 
@@ -215,30 +215,33 @@ leg. Ruby 4.1 on Windows runs the MRI extension like every other platform.
 ## What to adopt
 
 Install the current release of each runtime — the versions are listed
-on the [install page](/install) and the [status page](/status) — then:
+on the [install page](/install) and the [status page](/status) — and then
+check the items below against what you run:
 
-- **Ruby on 4.1:** upgrade to 0.1.41 or later. The 0.1.34 through 0.1.36
-  platform gems carry the 4.1.0-preview1 ABI and were withdrawn; on 4.1
-  before 0.1.41 the gem falls back to the ffi cdylib tier. On Alpine,
-  the `-linux-musl` gems resolve correctly from 0.1.37.
+- **Ruby on 4.1:** if you run Ruby 4.1, upgrade to 0.1.41 or later. The
+  0.1.34 through 0.1.36 platform gems carry the 4.1.0-preview1 ABI and were
+  withdrawn; on 4.1 before 0.1.41 the gem falls back to the ffi cdylib tier.
+  On Alpine, the `-linux-musl` gems resolve correctly from 0.1.37.
 - **TypeScript:** `initialize()` with no argument uses the bundled,
-  receipt-verified WASM artifact; serve `vendor/logifos-wasm/` for the
-  browser entry and pass `artifactUrl`.
-- **Batch work:** use `batch` (Ruby, Python, TypeScript) and
-  `render_many` (Python, Ruby) for many formulas — the measured 26.8x in
+  receipt-verified WASM artifact; when you serve the browser entry, serve
+  `vendor/logifos-wasm/` and pass `artifactUrl`.
+- **Batch work:** if you render many formulas, use `batch` (Ruby, Python,
+  TypeScript) and `render_many` (Python, Ruby) — the measured 26.8x in
   0.1.32 was against the stateless single-request path, on a loaded host.
 - **LaTeX:** `parse_latex` and `render_latex` (Ruby, Python),
   `parseLatex` and `renderLatex` (TypeScript), or `format: "latex"` on
   `parse`. The conversion is the cost: [the head-to-head
   receipt](/blog/2026-12-20-logifos-head-to-head-receipt-latex-column)
   records the LaTeX conversion beside KaTeX.
-- **ISO 80000 documents:** set `spacing.profile: "iso-80000"`; the
+- **ISO 80000 documents:** if you publish ISO 80000 documents, set
+  `spacing.profile: "iso-80000"`; the
   configuration reference is in [the configuration-surface
   post](/blog/2026-12-19-logifos-configuration-surface).
-- **Accessible output:** any alternative text makes the SVG an
-  accessible image; `design.alt_text: "speech"` adds the narration.
-- **Batch outcomes:** each item carries its own typed refusal, so one
-  bad formula never fails the page.
+- **Accessible output:** if you need accessible output, any alternative text
+  makes the SVG an accessible image; `design.alt_text: "speech"` adds the
+  narration.
+- **Batch outcomes:** each item carries its own typed refusal, so one bad
+  formula never fails the rest of your page.
 
 ## The per-version record
 
@@ -258,8 +261,8 @@ changelogs and compare views that follow.
   <li id="v0-1-41"><strong>0.1.41</strong> — 2026-12-26 — the released Ruby 4.1.0 in every Linux and macOS platform gem.</li>
 </ul>
 
-For everything between two versions, read the repository rather than
-this post: [the engine changelog](https://github.com/logifos/logifos-rs/blob/main/CHANGELOG.md)
+When you need everything between two versions, read the repository rather
+than this post: [the engine changelog](https://github.com/logifos/logifos-rs/blob/main/CHANGELOG.md)
 and [the Ruby runtime history](https://github.com/logifos/logifos-ruby/blob/main/HISTORY.txt)
 carry each entry in full; the compare views
 [v0.1.24...v0.1.41](https://github.com/logifos/logifos-ruby/compare/v0.1.24...v0.1.41)

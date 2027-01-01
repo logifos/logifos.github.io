@@ -92,7 +92,7 @@ names a code, a JSON path and a stage.
 `negotiate` states the shape before anything is sent: it returns the ABI and
 schema version lists, the implemented operations and outputs, the pinned
 `formula_contract` identity, `syntax_contract` as null, and the effective hard
-limits. A caller can therefore discover that the engine has no syntax contract
+limits. You can therefore discover that the engine has no syntax contract
 without guessing at it.
 
 The boundary also settles a question the engine used to answer twice. With
@@ -107,13 +107,14 @@ produce.
 Adding a notation is now a plurimath change, and the engine's stages stay the
 same. The wire decode grows only where the converted vocabulary grows, and the
 LaTeX corpus is the worked example: the 128 KaTeX strings convert through the
-same boundary the corpus grades, and the engine renders them through the
-native stages with no LaTeX parser of its own.
+same boundary the corpus grades, and you can render them through the native
+stages with no LaTeX parser of your own.
 
 ## What it means for the corpus pipeline
 
 The reference scoreboard grades the engine's stages after the conversion
 boundary (wire decode → layout → emit) under two pinned grading faces, and the
 conformance testsuite pins each document's exact SVG and laid-out metrics per
-face. The engine never handles math syntax; it renders what the shared model
-says, or refuses it with a named reason.
+face, so you can check any build against the recorded bytes. The engine never
+handles math syntax; it renders what the shared model says, or refuses it
+with a named reason.

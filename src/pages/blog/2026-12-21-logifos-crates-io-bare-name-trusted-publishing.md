@@ -13,19 +13,19 @@ Rust crate matches the gem, the npm package and the PyPI wheel, which all
 ship as `logifos`.
 
 Publishing under the bare name is a statement about what the engine is. The
-crate a caller installs is the boundary — one envelope in, one envelope out,
-with typed refusals — and not a layout library or an SVG writer callers are
-meant to assemble for themselves. `logifos-model`, `logifos-layout`,
+crate you install is the boundary — one envelope in, one envelope out,
+with typed refusals — and not a layout library or an SVG writer you are
+meant to assemble for yourself. `logifos-model`, `logifos-layout`,
 `logifos-svg` and `logifos-json` are published because the boundary's
 dependency graph requires them on the registry; they are not an invitation to
 build a second engine out of the parts.
 
 ## Why the bare name
 
-The gem, the npm package and the PyPI wheel all ship as `logifos`. A Rust
-caller reaching for the same engine had to know that the crate behind that
-name was `logifos-facade` — a name describing the crate's position in the
-workspace rather than the thing a caller installs. Renaming it puts the same
+The gem, the npm package and the PyPI wheel all ship as `logifos`. If you
+reached for the same engine in Rust, you had to know that the crate behind
+that name was `logifos-facade` — a name describing the crate's position in
+the workspace rather than the thing you install. Renaming it puts the same
 word on all four registries, and makes the crate's entry point the single one
 every runtime already reaches.
 
@@ -83,19 +83,20 @@ versions at 0.1.1.
 ## What a caller sees
 
 `cargo add logifos` is the whole install, and the crate is the one boundary
-the runtimes reach. A `parse` request carries an envelope — `abi_version`,
-`schema_version`, `op`, `format`, `source` — and the reply carries the Formula
-wire model together with the `formula_contract` it was encoded against. A
-`render` request carries the model, that contract, and the caller's fonts as
-base64 resources with their SHA-256 and a `fallback_order`; it answers the SVG
-document and a receipt naming `svg_sha256`, the engine version, the fonts and
-the contract. The receipt says what produced the document, which is what makes
-a published rendering checkable rather than asserted.
+the runtimes reach. You send a `parse` request with an envelope —
+`abi_version`, `schema_version`, `op`, `format`, `source` — and the reply
+carries the Formula wire model together with the `formula_contract` it was
+encoded against. You send a `render` request with the model, that contract,
+and your fonts as base64 resources with their SHA-256 and a `fallback_order`;
+it answers the SVG document and a receipt naming `svg_sha256`, the engine
+version, the fonts and the contract. The receipt says what produced the
+document, which is what makes a published rendering checkable rather than
+asserted.
 
 The rename changes no behavior. The crate's modules, its request envelope and
 its refusal vocabulary are the ones the workspace already had; what changed is
-the name a caller writes in `Cargo.toml`, and the fact that it is now the same
-name on all four registries.
+the name you write in `Cargo.toml`, and the fact that it is now the same name
+on all four registries.
 
 The first release is gated on two things:
 
