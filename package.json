@@ -28,7 +28,7 @@
     "parse5": "8.1.1"
   },
   "dependencies": {
-    "logifos": "0.1.54",
+    "logifos": "0.1.55",
     "mathjax": "4.1.3"
   }
 }
